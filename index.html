@@ -1,0 +1,1063 @@
+<!DOCTYPE html>
+<html lang="tr" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#080f1e">
+    <title>Fiyat & Taksit Hesaplayıcı</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Inter & JetBrains Mono Fontları -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+        html, body {
+            margin: 0;
+            padding: 0;
+            background-color: #080f1e;
+            color: #f1f5f9;
+            min-height: 100dvh;
+            overscroll-behavior-y: none;
+        }
+        .tabular-nums {
+            font-variant-numeric: tabular-nums;
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        .touch-btn {
+            touch-action: manipulation;
+            user-select: none;
+            transition: transform 0.08s ease, background-color 0.15s ease, border-color 0.15s ease;
+        }
+        .touch-btn:active {
+            transform: scale(0.95);
+        }
+        .fade-in {
+            animation: fadeIn 0.2s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="bg-[#080f1e] text-slate-100 flex flex-col min-h-[100dvh] selection:bg-indigo-500 selection:text-white">
+
+    <!-- Bildirim (Toast) Kutusu -->
+    <div id="toast-container" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 flex flex-col items-center gap-2 pointer-events-none w-max max-w-[90vw]"></div>
+
+    <!-- Üst Başlık & Görünüm Değiştirme İkonu -->
+    <header class="sticky top-0 z-30 bg-[#0b1426]/95 backdrop-blur-md border-b border-slate-800/90 shadow-lg shadow-black/30">
+        <div class="max-w-lg mx-auto px-4 py-2.5 flex items-center justify-between gap-3">
+            <!-- Sol: Durum Özeti -->
+            <div class="flex items-center gap-2.5 min-w-0">
+                <div id="header-icon-box" class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-blue-600 text-white flex items-center justify-center shadow-md shadow-indigo-950/70 shrink-0 transition-all duration-200">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/>
+                    </svg>
+                </div>
+                <div class="min-w-0">
+                    <p id="app-title" class="text-xs font-bold text-slate-200 leading-tight truncate">Taksit & Sepet</p>
+                    <p id="app-subtitle" class="text-[11px] text-sky-400 font-medium truncate">12 Taksit (+%21,00 Oran Aktif)</p>
+                </div>
+            </div>
+
+            <!-- Sağ: Tek Tıkla Geçiş İkon Butonu -->
+            <button 
+                id="mode-toggle-btn" 
+                type="button"
+                onclick="toggleMode()"
+                aria-label="Hesap Makinesi ve Fiyat Listesi Arasında Geçiş Yap"
+                class="touch-btn shrink-0 flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-[#13203b] hover:bg-[#1a2b4d] border border-sky-500/30 text-white font-semibold text-xs sm:text-sm shadow-md cursor-pointer"
+            >
+                <span id="toggle-btn-icon" class="flex items-center justify-center text-sky-400">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect width="16" height="20" x="4" y="2" rx="2.5"/><line x1="8" x2="16" y1="6" y2="6"/><line x1="16" x2="16" y1="14" y2="18"/><path d="M16 10h.01"/><path d="M12 10h.01"/><path d="M8 10h.01"/><path d="M12 14h.01"/><path d="M8 14h.01"/><path d="M12 18h.01"/><path d="M8 18h.01"/>
+                    </svg>
+                </span>
+                <span id="toggle-btn-label">Hesap Makinesi</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Ana İçerik Konteyneri (Mobil Odaklı) -->
+    <main class="flex-1 max-w-lg w-full mx-auto px-3.5 py-4 flex flex-col">
+
+        <!-- ========================================================= -->
+        <!-- 1. GÖRÜNÜM: FİYAT LİSTESİ VE ORANSAL TAKSİT HESAPLAYICI   -->
+        <!-- ========================================================= -->
+        <section id="view-price-list" class="fade-in space-y-3.5 flex-1 flex flex-col">
+
+            <!-- Üst Özet & Oransal Taksit Seçim Kartı -->
+            <div class="bg-[#0f1c36] rounded-2xl p-4 shadow-xl shadow-black/30 border border-slate-800">
+                <!-- Üst Satır: Aktif Oran Rozeti, Ürün Sayısı ve Sağda Aylık Ödeme Bilgisi -->
+                <div class="space-y-2.5 pb-3 mb-3 border-b border-slate-800">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <span id="active-rate-badge" class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 tabular-nums shrink-0">
+                                +%21 Taksit Oranı Aktif
+                            </span>
+                            <span id="item-count-badge" class="text-xs text-slate-400 font-medium truncate">0 ürün</span>
+                        </div>
+
+                        <!-- Sağ Taraf: Aylık Ödenecek Tutar Rozeti -->
+                        <div id="top-monthly-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-sky-500/15 border border-sky-500/30 shrink-0">
+                            <span class="text-[11px] text-sky-300 font-medium">Aylık:</span>
+                            <span id="top-monthly-amount" class="font-mono text-xs font-extrabold text-white tabular-nums">0,00 ₺</span>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between gap-2">
+                        <label for="installment-select" class="text-xs font-medium text-slate-400 whitespace-nowrap">Taksit Sayısı:</label>
+                        <select
+                            id="installment-select"
+                            onchange="selectMonths(Number(this.value))"
+                            class="h-9 px-2.5 rounded-xl bg-[#080f1e] border border-slate-700/90 text-xs font-bold text-white focus:outline-none focus:border-indigo-500 cursor-pointer tabular-nums"
+                        >
+                            <option value="12" selected>12 Taksit (+%21)</option>
+                            <option value="10">10 Taksit (+%17,5)</option>
+                            <option value="9">9 Taksit (+%15,75)</option>
+                            <option value="8">8 Taksit (+%14)</option>
+                            <option value="6">6 Taksit (+%10,5)</option>
+                            <option value="4">4 Taksit (+%7)</option>
+                            <option value="3">3 Taksit (+%5,25)</option>
+                            <option value="2">2 Taksit (+%3,5)</option>
+                            <option value="1">Peşin (%0)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Toplam Peşin ve Toplam Taksitli Kutuları -->
+                <div class="grid grid-cols-2 gap-2.5">
+                    <!-- Peşin Toplam -->
+                    <div class="bg-[#080f1e]/90 rounded-xl p-3 border border-slate-800/90">
+                        <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">TOPLAM PEŞİN FİYAT</p>
+                        <p id="total-cash" class="font-mono text-lg sm:text-xl font-extrabold text-white mt-1 tabular-nums truncate">0,00 ₺</p>
+                        <p id="total-diff" class="text-[11px] text-slate-400 mt-1 tabular-nums truncate">Fark: +0,00 ₺</p>
+                        <button 
+                            type="button" 
+                            onclick="sendTotalToCalculator('cash')"
+                            class="touch-btn mt-2 w-full py-1.5 px-2 rounded-lg bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-[10px] font-bold text-sky-300 flex items-center justify-center gap-1 cursor-pointer"
+                        >
+                            <span>Hesap Mak.'e Aktar</span>
+                            <span>→</span>
+                        </button>
+                    </div>
+
+                    <!-- Taksitli Toplam (Oransal) -->
+                    <div class="bg-[#13203b] rounded-xl p-3 border border-indigo-500/35">
+                        <p id="installment-card-title" class="text-[10px] font-bold text-indigo-300 uppercase tracking-wider truncate">TOPLAM TAKSİTLİ (+%21)</p>
+                        <p id="total-installment" class="font-mono text-lg sm:text-xl font-extrabold text-emerald-400 mt-1 tabular-nums truncate">0,00 ₺</p>
+                        <p id="monthly-breakdown" class="text-[11px] text-indigo-200 font-semibold mt-1 tabular-nums truncate">12 × 0,00 ₺ / ay</p>
+                        <button 
+                            type="button" 
+                            onclick="sendTotalToCalculator('installment')"
+                            class="touch-btn mt-2 w-full py-1.5 px-2 rounded-lg bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-500/40 text-[10px] font-bold text-emerald-300 flex items-center justify-center gap-1 cursor-pointer"
+                        >
+                            <span>Hesap Mak.'e Aktar</span>
+                            <span>→</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Ürün Ekleme Formu (Mobil Sayısal Klavye Destekli) -->
+            <form id="add-product-form" onsubmit="handleAddProduct(event)" class="bg-[#0f1c36] rounded-2xl p-3.5 shadow-lg shadow-black/20 border border-slate-800">
+                <div class="grid grid-cols-12 gap-2">
+                    <!-- Ürün Adı -->
+                    <div class="col-span-5">
+                        <label for="product-name" class="block text-[11px] font-semibold text-slate-400 mb-1">Ürün Adı</label>
+                        <input 
+                            type="text" 
+                            id="product-name" 
+                            placeholder="Örn: Koltuk" 
+                            autocomplete="off"
+                            class="w-full h-11 px-3 rounded-xl bg-[#080f1e] border border-slate-700/90 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-sky-500 transition"
+                        >
+                    </div>
+
+                    <!-- Peşin Fiyat -->
+                    <div class="col-span-4">
+                        <label for="product-price" class="block text-[11px] font-semibold text-slate-400 mb-1">Peşin Fiyat (₺)</label>
+                        <div class="relative">
+                            <input 
+                                type="text" 
+                                inputmode="decimal"
+                                id="product-price" 
+                                placeholder="0,00" 
+                                oninput="formatLivePriceInput(this)"
+                                required
+                                autocomplete="off"
+                                class="w-full h-11 pl-2.5 pr-6 rounded-xl bg-[#080f1e] border border-slate-700/90 font-mono text-sm font-bold text-white placeholder-slate-500 focus:outline-none focus:border-sky-500 transition tabular-nums"
+                            >
+                            <span class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 font-bold text-xs">₺</span>
+                        </div>
+                    </div>
+
+                    <!-- Listeye Ekle Butonu -->
+                    <div class="col-span-3 flex items-end">
+                        <button 
+                            type="submit" 
+                            class="touch-btn w-full h-11 px-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs sm:text-sm shadow-md shadow-indigo-950/60 flex items-center justify-center gap-1 cursor-pointer"
+                        >
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                <line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line>
+                            </svg>
+                            <span>Ekle</span>
+                        </button>
+                    </div>
+                </div>
+            </form>
+
+            <!-- Eklenen Ürünler Listesi -->
+            <div class="bg-[#0f1c36] rounded-2xl shadow-lg shadow-black/20 border border-slate-800 overflow-hidden flex-1 flex flex-col">
+                <div class="px-4 py-3 bg-[#13203b]/80 border-b border-slate-800 flex items-center justify-between">
+                    <h2 class="text-xs sm:text-sm font-bold text-slate-200">Eklenen Ürünler</h2>
+                    <button 
+                        id="clear-all-btn"
+                        type="button" 
+                        onclick="requestClearAll()"
+                        class="hidden touch-btn text-xs font-semibold text-rose-400 hover:text-rose-300 bg-rose-500/10 border border-rose-500/20 px-2.5 py-1 rounded-lg transition flex items-center gap-1 cursor-pointer"
+                    >
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>
+                        </svg>
+                        <span id="clear-btn-text">Listeyi Temizle</span>
+                    </button>
+                </div>
+
+                <!-- Liste Satırları -->
+                <div id="product-list-container" class="divide-y divide-slate-800/80">
+                    <!-- Dinamik doldurulur -->
+                </div>
+
+                <!-- Boş Liste Görünümü -->
+                <div id="empty-state" class="py-10 px-4 text-center my-auto">
+                    <div class="w-11 h-11 rounded-2xl bg-[#080f1e] border border-slate-800 text-slate-400 flex items-center justify-center mx-auto mb-2.5">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/>
+                        </svg>
+                    </div>
+                    <p class="text-sm font-semibold text-slate-200">Liste şu an boş</p>
+                    <p class="text-xs text-slate-400 mt-1 max-w-xs mx-auto">Yukarıdan fiyat girdiğinizde peşin ve seçili taksit ayına göre vade farkı eklenmiş tutar yan yana hesaplanır.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- 2. GÖRÜNÜM: KLASİK HESAP MAKİNESİ (CASIO % DESTEKLİ)       -->
+        <!-- ========================================================= -->
+        <section id="view-calculator" class="hidden fade-in flex-1 flex flex-col justify-between">
+            <div class="bg-[#0f1c36] rounded-3xl p-4 sm:p-5 shadow-2xl shadow-black/40 border border-slate-800 flex-1 flex flex-col justify-between">
+                
+                <!-- Ekran Alanı -->
+                <div class="bg-[#080f1e] rounded-2xl p-4 mb-4 border border-slate-800/90 flex flex-col justify-between min-h-[136px] shadow-inner">
+                    <!-- İşlem Formülü / Geçmişi -->
+                    <div id="calc-history" class="font-mono text-right text-sky-400 text-xs sm:text-sm font-medium min-h-[20px] truncate tabular-nums"></div>
+                    
+                    <!-- Ana Sonuç Rakamı -->
+                    <div id="calc-display" class="font-mono text-right text-3xl sm:text-4xl font-bold tracking-tight text-white overflow-x-auto no-scrollbar whitespace-nowrap py-1.5 tabular-nums">0</div>
+                    
+                    <!-- Canlı İndirim Önizleme Şeridi -->
+                    <div id="quick-discount-bar" class="hidden mt-1 mb-2 px-3 py-2 rounded-xl bg-amber-500/15 border border-amber-500/35 flex items-center justify-between gap-2">
+                        <div class="min-w-0">
+                            <p class="text-[10px] font-bold text-amber-300 uppercase tracking-wider">Hızlı İndirim Modu Açık</p>
+                            <p id="quick-discount-info" class="text-[11px] text-amber-100 truncate">Örn: 5 → %5 | 15 → %15 | 12,5 → %12,5</p>
+                        </div>
+                        <button 
+                            type="button" 
+                            onclick="toggleQuickDiscountMode(false)"
+                            class="touch-btn shrink-0 px-2 py-1 rounded-lg bg-amber-500/20 text-amber-200 text-[10px] font-bold cursor-pointer"
+                        >
+                            Kapat
+                        </button>
+                    </div>
+
+                    <!-- Alt Araç Çubuğu: Hızlı İndirim + Listeye Aktar -->
+                    <div class="flex items-center justify-between gap-2 pt-2 mt-1 border-t border-slate-800/80">
+                        <button 
+                            type="button" 
+                            id="quick-discount-toggle-btn"
+                            onclick="toggleQuickDiscountMode()"
+                            class="touch-btn text-xs font-bold px-2.5 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 flex items-center gap-1 cursor-pointer"
+                        >
+                            <span>-% İndirim</span>
+                        </button>
+                        <button 
+                            type="button" 
+                            onclick="sendCalcResultToList()"
+                            class="touch-btn text-xs font-bold px-2.5 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 flex items-center gap-1 cursor-pointer"
+                        >
+                            <span>+ Listeye Aktar</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Mobil Büyük Dokunmatik Tuş Takımı (4x5 Grid) -->
+                <div class="grid grid-cols-4 gap-2.5 flex-1 min-h-[340px]">
+                    <!-- Satır 1 -->
+                    <button type="button" onclick="calcClear()" class="touch-btn bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-400 font-bold rounded-2xl text-lg flex items-center justify-center cursor-pointer">AC</button>
+                    <button type="button" onclick="calcBackspace()" aria-label="Geri Sil" class="touch-btn bg-[#13203b] hover:bg-[#1a2b4d] border border-slate-700/80 text-slate-200 font-semibold rounded-2xl text-lg flex items-center justify-center cursor-pointer">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"/><line x1="18" y1="9" x2="12" y2="15"/><line x1="12" y1="9" x2="18" y2="15"/>
+                        </svg>
+                    </button>
+                    <button type="button" onclick="calcPercent()" class="touch-btn bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/35 text-amber-300 font-mono font-bold rounded-2xl text-xl flex items-center justify-center cursor-pointer">%</button>
+                    <button type="button" onclick="calcOperator('/')" class="touch-btn bg-indigo-600 hover:bg-indigo-500 text-white font-mono font-bold rounded-2xl text-2xl shadow-md shadow-indigo-950/50 flex items-center justify-center cursor-pointer">÷</button>
+
+                    <!-- Satır 2 -->
+                    <button type="button" onclick="calcDigit('7')" class="touch-btn bg-[#13203b] hover:bg-[#1a2b4d] border border-slate-800 text-white font-mono font-semibold rounded-2xl text-2xl flex items-center justify-center cursor-pointer">7</button>
+                    <button type="button" onclick="calcDigit('8')" class="touch-btn bg-[#13203b] hover:bg-[#1a2b4d] border border-slate-800 text-white font-mono font-semibold rounded-2xl text-2xl flex items-center justify-center cursor-pointer">8</button>
+                    <button type="button" onclick="calcDigit('9')" class="touch-btn bg-[#13203b] hover:bg-[#1a2b4d] border border-slate-800 text-white font-mono font-semibold rounded-2xl text-2xl flex items-center justify-center cursor-pointer">9</button>
+                    <button type="button" onclick="calcOperator('*')" class="touch-btn bg-indigo-600 hover:bg-indigo-500 text-white font-mono font-bold rounded-2xl text-2xl shadow-md shadow-indigo-950/50 flex items-center justify-center cursor-pointer">×</button>
+
+                    <!-- Satır 3 -->
+                    <button type="button" onclick="calcDigit('4')" class="touch-btn bg-[#13203b] hover:bg-[#1a2b4d] border border-slate-800 text-white font-mono font-semibold rounded-2xl text-2xl flex items-center justify-center cursor-pointer">4</button>
+                    <button type="button" onclick="calcDigit('5')" class="touch-btn bg-[#13203b] hover:bg-[#1a2b4d] border border-slate-800 text-white font-mono font-semibold rounded-2xl text-2xl flex items-center justify-center cursor-pointer">5</button>
+                    <button type="button" onclick="calcDigit('6')" class="touch-btn bg-[#13203b] hover:bg-[#1a2b4d] border border-slate-800 text-white font-mono font-semibold rounded-2xl text-2xl flex items-center justify-center cursor-pointer">6</button>
+                    <button type="button" onclick="calcOperator('-')" class="touch-btn bg-indigo-600 hover:bg-indigo-500 text-white font-mono font-bold rounded-2xl text-2xl shadow-md shadow-indigo-950/50 flex items-center justify-center cursor-pointer">−</button>
+
+                    <!-- Satır 4 -->
+                    <button type="button" onclick="calcDigit('1')" class="touch-btn bg-[#13203b] hover:bg-[#1a2b4d] border border-slate-800 text-white font-mono font-semibold rounded-2xl text-2xl flex items-center justify-center cursor-pointer">1</button>
+                    <button type="button" onclick="calcDigit('2')" class="touch-btn bg-[#13203b] hover:bg-[#1a2b4d] border border-slate-800 text-white font-mono font-semibold rounded-2xl text-2xl flex items-center justify-center cursor-pointer">2</button>
+                    <button type="button" onclick="calcDigit('3')" class="touch-btn bg-[#13203b] hover:bg-[#1a2b4d] border border-slate-800 text-white font-mono font-semibold rounded-2xl text-2xl flex items-center justify-center cursor-pointer">3</button>
+                    <button type="button" onclick="calcOperator('+')" class="touch-btn bg-indigo-600 hover:bg-indigo-500 text-white font-mono font-bold rounded-2xl text-2xl shadow-md shadow-indigo-950/50 flex items-center justify-center cursor-pointer">+</button>
+
+                    <!-- Satır 5 -->
+                    <button type="button" onclick="calcDigit('00')" class="touch-btn bg-[#13203b] hover:bg-[#1a2b4d] border border-slate-800 text-slate-300 font-mono font-semibold rounded-2xl text-xl flex items-center justify-center cursor-pointer">00</button>
+                    <button type="button" onclick="calcDigit('0')" class="touch-btn bg-[#13203b] hover:bg-[#1a2b4d] border border-slate-800 text-white font-mono font-semibold rounded-2xl text-2xl flex items-center justify-center cursor-pointer">0</button>
+                    <button type="button" onclick="calcDecimal()" class="touch-btn bg-[#13203b] hover:bg-[#1a2b4d] border border-slate-800 text-white font-mono font-bold rounded-2xl text-2xl flex items-center justify-center cursor-pointer">,</button>
+                    <button type="button" onclick="calcEquals()" class="touch-btn bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-mono font-extrabold rounded-2xl text-2xl shadow-lg shadow-emerald-950/50 flex items-center justify-center cursor-pointer">=</button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        // ==========================================
+        // 1. SABİTLER VE DURUM DEĞİŞKENLERİ
+        // ==========================================
+        const BASE_12_MONTH_RATE = 21; // 12 ay için baz %21 vade farkı
+        const INSTALLMENT_OPTIONS = [12, 10, 9, 8, 6, 4, 3, 2, 1];
+        const STORAGE_KEY = 'fiyat_taksit_oransal_v2';
+
+        let selectedMonths = 12;
+        let currentMode = 'list'; // 'list' veya 'calculator'
+        let products = [];
+        let clearConfirmTimeout = null;
+        let isConfirmingClear = false;
+
+        // Klasik Casio Tipi Hesap Makinesi Durumu
+        let calcState = {
+            currentValue: '0',
+            previousValue: null,
+            operator: null,
+            waitingForNewValue: false,
+            historyText: '',
+            pendingPercentBase: null,
+            pendingPercentOperator: null,
+            quickDiscountActive: false,
+            quickDiscountBase: null,
+            quickDiscountInput: ''
+        };
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadProducts();
+            renderList();
+            updateCalcDisplay();
+            setupKeyboardSupport();
+        });
+
+        // ==========================================
+        // 2. ORANSAL TAKSİT & FORMAT YARDIMCILARI
+        // ==========================================
+        function getRateForMonths(months) {
+            if (months <= 1) return 0;
+            return (months / 12) * BASE_12_MONTH_RATE;
+        }
+
+        function formatRateTR(rate) {
+            return new Intl.NumberFormat('tr-TR', {
+                minimumFractionDigits: rate % 1 === 0 ? 0 : 2,
+                maximumFractionDigits: 2
+            }).format(rate);
+        }
+
+        function formatTRY(amount) {
+            return new Intl.NumberFormat('tr-TR', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            }).format(amount || 0) + ' ₺';
+        }
+
+        function formatLivePriceInput(el) {
+            let raw = el.value.replace(/[^\d,]/g, '');
+            const parts = raw.split(',');
+            let intPart = parts[0].replace(/^0+(?=\d)/, '');
+            intPart = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+            if (parts.length > 1) {
+                el.value = intPart + ',' + parts[1].slice(0, 2);
+            } else {
+                el.value = intPart;
+            }
+        }
+
+        function parsePriceInput(rawStr) {
+            if (!rawStr) return NaN;
+            let cleaned = rawStr.trim().replace(/\s/g, '');
+            if (cleaned.includes('.') && cleaned.includes(',')) {
+                cleaned = cleaned.replace(/\./g, '').replace(',', '.');
+            } else if (cleaned.includes(',')) {
+                cleaned = cleaned.replace(',', '.');
+            } else if ((cleaned.match(/\./g) || []).length >= 1) {
+                cleaned = cleaned.replace(/\./g, '');
+            }
+            return parseFloat(cleaned);
+        }
+
+        // ==========================================
+        // 3. GÖRÜNÜM GEÇİŞİ (LİSTE <-> HESAP MAKİNESİ)
+        // ==========================================
+        function toggleMode() {
+            const listView = document.getElementById('view-price-list');
+            const calcView = document.getElementById('view-calculator');
+            const appTitle = document.getElementById('app-title');
+            const appSubtitle = document.getElementById('app-subtitle');
+            const headerIconBox = document.getElementById('header-icon-box');
+            const toggleIcon = document.getElementById('toggle-btn-icon');
+            const toggleLabel = document.getElementById('toggle-btn-label');
+
+            if (currentMode === 'list') {
+                currentMode = 'calculator';
+                listView.classList.add('hidden');
+                calcView.classList.remove('hidden');
+
+                appTitle.textContent = 'Hesap Makinesi';
+                appSubtitle.textContent = 'Casio % İndirim & Zam Destekli';
+                headerIconBox.className = 'w-9 h-9 rounded-xl bg-[#13203b] border border-emerald-500/30 text-emerald-400 flex items-center justify-center shadow-md shrink-0 transition-all duration-200';
+                headerIconBox.innerHTML = `
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect width="16" height="20" x="4" y="2" rx="2.5"/><line x1="8" x2="16" y1="6" y2="6"/><line x1="16" x2="16" y1="14" y2="18"/><path d="M16 10h.01"/><path d="M12 10h.01"/><path d="M8 10h.01"/><path d="M12 14h.01"/><path d="M8 14h.01"/><path d="M12 18h.01"/><path d="M8 18h.01"/>
+                    </svg>
+                `;
+
+                toggleIcon.className = 'flex items-center justify-center text-emerald-400';
+                toggleIcon.innerHTML = `
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/>
+                    </svg>
+                `;
+                toggleLabel.textContent = 'Fiyat Listesi';
+            } else {
+                currentMode = 'list';
+                calcView.classList.add('hidden');
+                listView.classList.remove('hidden');
+
+                const rate = getRateForMonths(selectedMonths);
+                appTitle.textContent = 'Taksit & Sepet';
+                appSubtitle.textContent = selectedMonths === 1
+                    ? 'Peşin Fiyat Hesabı (%0 Oran)'
+                    : `${selectedMonths} Taksit (+%${formatRateTR(rate)} Oran Aktif)`;
+
+                headerIconBox.className = 'w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-blue-600 text-white flex items-center justify-center shadow-md shadow-indigo-950/70 shrink-0 transition-all duration-200';
+                headerIconBox.innerHTML = `
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/>
+                    </svg>
+                `;
+
+                toggleIcon.className = 'flex items-center justify-center text-sky-400';
+                toggleIcon.innerHTML = `
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect width="16" height="20" x="4" y="2" rx="2.5"/><line x1="8" x2="16" y1="6" y2="6"/><line x1="16" x2="16" y1="14" y2="18"/><path d="M16 10h.01"/><path d="M12 10h.01"/><path d="M8 10h.01"/><path d="M12 14h.01"/><path d="M8 14h.01"/><path d="M12 18h.01"/><path d="M8 18h.01"/>
+                    </svg>
+                `;
+                toggleLabel.textContent = 'Hesap Makinesi';
+                renderList();
+            }
+        }
+
+        function sendTotalToCalculator(type) {
+            const totalCash = products.reduce((sum, item) => sum + item.cashPrice, 0);
+            if (totalCash <= 0) {
+                showToast('Aktarılacak ürün toplamı yok.', 'error');
+                return;
+            }
+            const rate = getRateForMonths(selectedMonths);
+            const multiplier = 1 + rate / 100;
+            const amount = type === 'installment' ? totalCash * multiplier : totalCash;
+            const rounded = Math.round(amount * 100) / 100;
+
+            calcState = {
+                currentValue: String(rounded),
+                previousValue: null,
+                operator: null,
+                waitingForNewValue: true,
+                historyText: type === 'installment'
+                    ? `Taksitli Toplam (+%${formatRateTR(rate)})`
+                    : 'Peşin Toplam',
+                pendingPercentBase: null,
+                pendingPercentOperator: null,
+                quickDiscountActive: true,
+                quickDiscountBase: rounded,
+                quickDiscountInput: ''
+            };
+
+            if (currentMode !== 'calculator') {
+                toggleMode();
+            }
+            updateCalcDisplay();
+            showToast('Tutar aktarıldı! İndirim oranına bas (Örn: 5)', 'success');
+        }
+
+        // ==========================================
+        // 4. ÜRÜN LİSTESİ, KAYIT VE BİLDİRİM FONKSİYONLARI
+        // ==========================================
+        function loadProducts() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed)) {
+                        products = parsed;
+                    }
+                }
+            } catch (e) {
+                products = [];
+            }
+        }
+
+        function saveProducts() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(products));
+            } catch (e) {
+                // localStorage kısıtlıysa sessizce geç
+            }
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+
+            const toast = document.createElement('div');
+            const colorClasses = type === 'error'
+                ? 'bg-rose-500 text-white border-rose-400'
+                : 'bg-emerald-500 text-slate-950 border-emerald-400';
+
+            toast.className = `px-4 py-2 rounded-full border font-bold text-xs shadow-xl transition-all duration-200 fade-in ${colorClasses}`;
+            toast.textContent = message;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(6px)';
+                setTimeout(() => toast.remove(), 220);
+            }, 2200);
+        }
+
+        function escapeHtml(str) {
+            return String(str).replace(/[&<>"']/g, m => ({
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#39;'
+            }[m]));
+        }
+
+        function selectMonths(months) {
+            selectedMonths = Number(months) || 12;
+            const rate = getRateForMonths(selectedMonths);
+            const appSubtitle = document.getElementById('app-subtitle');
+            if (appSubtitle && currentMode === 'list') {
+                appSubtitle.textContent = selectedMonths === 1
+                    ? 'Peşin Fiyat Hesabı (%0 Oran)'
+                    : `${selectedMonths} Taksit (+%${formatRateTR(rate)} Oran Aktif)`;
+            }
+            renderList();
+        }
+
+        function handleAddProduct(event) {
+            event.preventDefault();
+            const nameEl = document.getElementById('product-name');
+            const priceEl = document.getElementById('product-price');
+
+            const price = parsePriceInput(priceEl.value);
+            if (isNaN(price) || price <= 0) {
+                showToast('Lütfen geçerli bir fiyat girin.', 'error');
+                priceEl.focus();
+                return;
+            }
+
+            const name = nameEl.value.trim() || `Ürün ${products.length + 1}`;
+            addProductItem(name, price);
+            nameEl.value = '';
+            priceEl.value = '';
+        }
+
+        function addProductItem(name, cashPrice) {
+            products.push({
+                id: Date.now() + Math.floor(Math.random() * 1000),
+                name: name,
+                cashPrice: Math.round(cashPrice * 100) / 100
+            });
+            saveProducts();
+            renderList();
+            showToast(`${name} listeye eklendi.`, 'success');
+        }
+
+        function deleteProduct(id) {
+            products = products.filter(p => p.id !== id);
+            saveProducts();
+            renderList();
+        }
+
+        function requestClearAll() {
+            const btnText = document.getElementById('clear-btn-text');
+            if (!isConfirmingClear) {
+                isConfirmingClear = true;
+                if (btnText) btnText.textContent = 'Emin misin?';
+                clearTimeout(clearConfirmTimeout);
+                clearConfirmTimeout = setTimeout(() => {
+                    isConfirmingClear = false;
+                    if (btnText) btnText.textContent = 'Listeyi Temizle';
+                }, 3000);
+                return;
+            }
+
+            clearTimeout(clearConfirmTimeout);
+            isConfirmingClear = false;
+            if (btnText) btnText.textContent = 'Listeyi Temizle';
+            products = [];
+            saveProducts();
+            renderList();
+            showToast('Liste temizlendi.', 'success');
+        }
+
+        function renderList() {
+            const rate = getRateForMonths(selectedMonths);
+            const multiplier = 1 + rate / 100;
+            const rateLabel = formatRateTR(rate);
+
+            const selectEl = document.getElementById('installment-select');
+            if (selectEl) selectEl.value = String(selectedMonths);
+
+            const badgeEl = document.getElementById('active-rate-badge');
+            if (badgeEl) {
+                badgeEl.textContent = selectedMonths === 1
+                    ? 'Peşin (%0)'
+                    : `+%${rateLabel} Taksit Oranı Aktif`;
+            }
+
+            const countEl = document.getElementById('item-count-badge');
+            if (countEl) countEl.textContent = `${products.length} ürün`;
+
+            const totalCash = products.reduce((sum, item) => sum + item.cashPrice, 0);
+            const totalInstallment = totalCash * multiplier;
+            const totalDiff = totalInstallment - totalCash;
+            const monthlyAmount = totalInstallment / selectedMonths;
+
+            const totalCashEl = document.getElementById('total-cash');
+            const totalDiffEl = document.getElementById('total-diff');
+            const instTitleEl = document.getElementById('installment-card-title');
+            const totalInstEl = document.getElementById('total-installment');
+            const monthlyBreakdownEl = document.getElementById('monthly-breakdown');
+            const topMonthlyEl = document.getElementById('top-monthly-amount');
+
+            if (totalCashEl) totalCashEl.textContent = formatTRY(totalCash);
+            if (totalDiffEl) totalDiffEl.textContent = `Fark: +${formatTRY(totalDiff)}`;
+            if (instTitleEl) {
+                instTitleEl.textContent = selectedMonths === 1
+                    ? 'TOPLAM PEŞİN (%0)'
+                    : `TOPLAM TAKSİTLİ (+%${rateLabel})`;
+            }
+            if (totalInstEl) totalInstEl.textContent = formatTRY(totalInstallment);
+            if (monthlyBreakdownEl) {
+                monthlyBreakdownEl.textContent = selectedMonths === 1
+                    ? `Tek çekim: ${formatTRY(totalCash)}`
+                    : `${selectedMonths} × ${formatTRY(monthlyAmount)} / ay`;
+            }
+            if (topMonthlyEl) topMonthlyEl.textContent = formatTRY(monthlyAmount);
+
+            const listContainer = document.getElementById('product-list-container');
+            const emptyState = document.getElementById('empty-state');
+            const clearAllBtn = document.getElementById('clear-all-btn');
+
+            if (!listContainer || !emptyState || !clearAllBtn) return;
+
+            if (products.length === 0) {
+                listContainer.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                clearAllBtn.classList.add('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            clearAllBtn.classList.remove('hidden');
+
+            listContainer.innerHTML = products.map((item, idx) => {
+                const instPrice = item.cashPrice * multiplier;
+                return `
+                    <div class="px-4 py-3 flex items-center justify-between gap-2.5 hover:bg-[#13203b]/40 transition">
+                        <div class="flex items-center gap-2.5 min-w-0 flex-1">
+                            <span class="w-6 h-6 rounded-lg bg-[#080f1e] border border-slate-700/80 text-[11px] font-bold text-slate-300 flex items-center justify-center shrink-0 tabular-nums">${idx + 1}</span>
+                            <div class="min-w-0 flex-1">
+                                <p class="text-xs sm:text-sm font-semibold text-white truncate">${escapeHtml(item.name)}</p>
+                                <div class="flex items-center gap-2.5 mt-0.5 text-[11px] font-mono tabular-nums">
+                                    <span class="text-slate-400">${formatTRY(item.cashPrice)}</span>
+                                    <span class="text-slate-600">→</span>
+                                    <span class="text-emerald-400 font-bold">${formatTRY(instPrice)}</span>
+                                </div>
+                            </div>
+                        </div>
+                        <button 
+                            type="button" 
+                            onclick="deleteProduct(${item.id})" 
+                            aria-label="Ürünü Sil"
+                            class="touch-btn w-8 h-8 rounded-lg bg-slate-800/70 hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 flex items-center justify-center shrink-0 cursor-pointer"
+                        >
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>
+                            </svg>
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function formatCalcNumber(numStr) {
+            if (numStr === 'Hata') return 'Hata';
+            const str = String(numStr);
+            const isNeg = str.startsWith('-');
+            const clean = isNeg ? str.slice(1) : str;
+            const [intPart, decPart] = clean.split('.');
+            const formattedInt = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+            return (isNeg ? '-' : '') + formattedInt + (decPart !== undefined ? ',' + decPart : '');
+        }
+
+        function opSymbol(op) {
+            return { '+': '+', '-': '−', '*': '×', '/': '÷' }[op] || op;
+        }
+
+        function calcBackspace() {
+            if (calcState.quickDiscountActive && calcState.quickDiscountBase !== null) {
+                if (calcState.quickDiscountInput.length > 0) {
+                    calcState.quickDiscountInput = calcState.quickDiscountInput.slice(0, -1);
+                    applyQuickDiscount();
+                }
+                return;
+            }
+            if (calcState.waitingForNewValue || calcState.currentValue === 'Hata') return;
+            if (calcState.currentValue.length <= 1 || (calcState.currentValue.length === 2 && calcState.currentValue.startsWith('-'))) {
+                calcState.currentValue = '0';
+            } else {
+                calcState.currentValue = calcState.currentValue.slice(0, -1);
+            }
+            updateCalcDisplay();
+        }
+
+        function calcDecimal() {
+            if (calcState.quickDiscountActive && calcState.quickDiscountBase !== null) {
+                if (!calcState.quickDiscountInput.includes('.')) {
+                    calcState.quickDiscountInput = (calcState.quickDiscountInput === '' ? '0' : calcState.quickDiscountInput) + '.';
+                    applyQuickDiscount();
+                }
+                return;
+            }
+            if (calcState.currentValue === 'Hata') calcClear();
+            calcState.pendingPercentBase = null;
+            calcState.pendingPercentOperator = null;
+            calcState.quickDiscountActive = false;
+            calcState.quickDiscountBase = null;
+            calcState.quickDiscountInput = '';
+
+            if (calcState.waitingForNewValue) {
+                calcState.currentValue = '0.';
+                calcState.waitingForNewValue = false;
+            } else if (!calcState.currentValue.includes('.')) {
+                calcState.currentValue += '.';
+            }
+            updateCalcDisplay();
+        }
+
+        function applyQuickDiscount() {
+            const base = calcState.quickDiscountBase;
+            if (base === null) return;
+
+            if (calcState.quickDiscountInput === '' || calcState.quickDiscountInput === '0.') {
+                calcState.currentValue = String(base);
+                calcState.historyText = `Baz: ${formatCalcNumber(String(base))} ₺ (${calcState.quickDiscountInput === '0.' ? '%0,' : '%?'})`;
+                calcState.waitingForNewValue = true;
+                updateCalcDisplay();
+                return;
+            }
+
+            let percent = parseFloat(calcState.quickDiscountInput);
+            if (isNaN(percent)) percent = 0;
+            if (percent > 100) {
+                percent = 100;
+                calcState.quickDiscountInput = '100';
+            }
+
+            const discountAmount = Math.round((base * (percent / 100)) * 100) / 100;
+            const discountedTotal = Math.round((base - discountAmount) * 100) / 100;
+
+            calcState.currentValue = String(discountedTotal);
+            calcState.historyText = `${formatCalcNumber(String(base))} − %${calcState.quickDiscountInput.replace('.', ',')} (${formatCalcNumber(String(discountAmount))})`;
+            calcState.waitingForNewValue = true;
+            updateCalcDisplay();
+        }
+
+        function toggleQuickDiscountMode(forceState) {
+            const nextState = typeof forceState === 'boolean' ? forceState : !calcState.quickDiscountActive;
+            if (nextState) {
+                const base = parseFloat(calcState.currentValue);
+                if (isNaN(base) || base <= 0 || calcState.currentValue === 'Hata') {
+                    showToast('Önce geçerli bir tutar girin.', 'error');
+                    return;
+                }
+                calcState.quickDiscountActive = true;
+                calcState.quickDiscountBase = Math.round(base * 100) / 100;
+                calcState.quickDiscountInput = '';
+                calcState.previousValue = null;
+                calcState.operator = null;
+                calcState.waitingForNewValue = true;
+                calcState.historyText = `Baz: ${formatCalcNumber(String(calcState.quickDiscountBase))} ₺`;
+            } else {
+                calcState.quickDiscountActive = false;
+                calcState.quickDiscountBase = null;
+                calcState.quickDiscountInput = '';
+            }
+            updateCalcDisplay();
+        }
+
+        function updateCalcDisplay() {
+            const displayEl = document.getElementById('calc-display');
+            const historyEl = document.getElementById('calc-history');
+            const barEl = document.getElementById('quick-discount-bar');
+            const infoEl = document.getElementById('quick-discount-info');
+            const toggleBtn = document.getElementById('quick-discount-toggle-btn');
+
+            if (displayEl) displayEl.textContent = formatCalcNumber(calcState.currentValue);
+            if (historyEl) historyEl.textContent = calcState.historyText;
+
+            if (barEl && infoEl && toggleBtn) {
+                if (calcState.quickDiscountActive && calcState.quickDiscountBase !== null) {
+                    barEl.classList.remove('hidden');
+                    const typedPct = calcState.quickDiscountInput ? `%${calcState.quickDiscountInput.replace('.', ',')}` : '%0';
+                    infoEl.textContent = calcState.quickDiscountInput
+                        ? `Seçili indirim: ${typedPct} • Silmek için ⌫ • Bitirmek için =`
+                        : `${formatCalcNumber(String(calcState.quickDiscountBase))} ₺ üzerinden oran yaz (5, 10, 15, 12,5...)`;
+                    toggleBtn.className = 'touch-btn text-xs font-bold px-2.5 py-1 rounded-lg bg-amber-500 text-slate-950 border border-amber-400 flex items-center gap-1 cursor-pointer';
+                } else {
+                    barEl.classList.add('hidden');
+                    toggleBtn.className = 'touch-btn text-xs font-bold px-2.5 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 flex items-center gap-1 cursor-pointer';
+                }
+            }
+        }
+
+        function calcClear() {
+            calcState = {
+                currentValue: '0',
+                previousValue: null,
+                operator: null,
+                waitingForNewValue: false,
+                historyText: '',
+                pendingPercentBase: null,
+                pendingPercentOperator: null,
+                quickDiscountActive: false,
+                quickDiscountBase: null,
+                quickDiscountInput: ''
+            };
+            updateCalcDisplay();
+        }
+
+        function calcDigit(digit) {
+            if (calcState.currentValue === 'Hata') calcClear();
+            calcState.pendingPercentBase = null;
+            calcState.pendingPercentOperator = null;
+
+            if (calcState.quickDiscountActive && calcState.quickDiscountBase !== null) {
+                let nextInput = calcState.quickDiscountInput + digit;
+                if (nextInput.startsWith('00')) nextInput = '0';
+                else if (nextInput.length > 1 && nextInput.startsWith('0') && !nextInput.startsWith('0.')) {
+                    nextInput = nextInput.replace(/^0+/, '') || '0';
+                }
+                if (nextInput.includes('.')) {
+                    const [iPart, dPart] = nextInput.split('.');
+                    nextInput = iPart + '.' + dPart.slice(0, 2);
+                }
+                calcState.quickDiscountInput = nextInput;
+                applyQuickDiscount();
+                return;
+            }
+
+            if (calcState.waitingForNewValue) {
+                calcState.currentValue = digit === '00' ? '0' : digit;
+                calcState.waitingForNewValue = false;
+            } else {
+                if (calcState.currentValue === '0') {
+                    calcState.currentValue = digit === '00' ? '0' : digit;
+                } else if (calcState.currentValue.replace('.', '').length < 14) {
+                    calcState.currentValue += digit;
+                }
+            }
+            updateCalcDisplay();
+        }
+
+        function computeBinary(a, b, op) {
+            let res = 0;
+            if (op === '+') res = a + b;
+            if (op === '-') res = a - b;
+            if (op === '*') res = a * b;
+            if (op === '/') {
+                if (b === 0) return 'Hata';
+                res = a / b;
+            }
+            return String(Math.round(res * 1e10) / 1e10);
+        }
+
+        function calcPercent() {
+            if (calcState.currentValue === 'Hata') return;
+            const curVal = parseFloat(calcState.currentValue);
+
+            if (calcState.previousValue !== null && calcState.operator !== null) {
+                if (calcState.operator === '*' || calcState.operator === '/') {
+                    const pctAmount = Math.round((calcState.previousValue * (curVal / 100)) * 1e10) / 1e10;
+                    calcState.pendingPercentBase = calcState.previousValue;
+                    calcState.pendingPercentOperator = pctAmount;
+                    calcState.historyText = `${formatCalcNumber(String(calcState.previousValue))} ${opSymbol(calcState.operator)} ${formatCalcNumber(String(curVal))}%`;
+                    calcState.currentValue = String(pctAmount);
+                    calcState.previousValue = null;
+                    calcState.operator = null;
+                    calcState.waitingForNewValue = true;
+                    updateCalcDisplay();
+                    return;
+                } else if (calcState.operator === '+' || calcState.operator === '-') {
+                    const pctAmount = calcState.previousValue * (curVal / 100);
+                    const result = computeBinary(calcState.previousValue, pctAmount, calcState.operator);
+                    calcState.historyText = `${formatCalcNumber(String(calcState.previousValue))} ${opSymbol(calcState.operator)} ${formatCalcNumber(String(curVal))}%`;
+                    calcState.currentValue = result;
+                    calcState.previousValue = null;
+                    calcState.operator = null;
+                    calcState.pendingPercentBase = null;
+                    calcState.pendingPercentOperator = null;
+                    calcState.waitingForNewValue = true;
+                    updateCalcDisplay();
+                    return;
+                }
+            }
+
+            calcState.currentValue = String(Math.round((curVal / 100) * 1e10) / 1e10);
+            calcState.waitingForNewValue = true;
+            updateCalcDisplay();
+        }
+
+        function calcOperator(nextOp) {
+            if (calcState.currentValue === 'Hata') return;
+            calcState.quickDiscountActive = false;
+            calcState.quickDiscountBase = null;
+            calcState.quickDiscountInput = '';
+            if (calcState.pendingPercentBase !== null && calcState.pendingPercentOperator !== null && (nextOp === '-' || nextOp === '+')) {
+                const finalVal = computeBinary(calcState.pendingPercentBase, calcState.pendingPercentOperator, nextOp);
+                calcState.historyText = `${formatCalcNumber(String(calcState.pendingPercentBase))} ${opSymbol(nextOp)} ${formatCalcNumber(String(calcState.pendingPercentOperator))}`;
+                calcState.currentValue = finalVal;
+                calcState.previousValue = parseFloat(finalVal);
+                calcState.operator = null;
+                calcState.pendingPercentBase = null;
+                calcState.pendingPercentOperator = null;
+                calcState.waitingForNewValue = true;
+                updateCalcDisplay();
+                return;
+            }
+
+            calcState.pendingPercentBase = null;
+            calcState.pendingPercentOperator = null;
+            const inputValue = parseFloat(calcState.currentValue);
+
+            if (calcState.previousValue === null) {
+                calcState.previousValue = inputValue;
+            } else if (calcState.operator && !calcState.waitingForNewValue) {
+                const result = computeBinary(calcState.previousValue, inputValue, calcState.operator);
+                calcState.currentValue = result;
+                calcState.previousValue = result === 'Hata' ? null : parseFloat(result);
+            }
+
+            calcState.operator = nextOp;
+            calcState.waitingForNewValue = true;
+            calcState.historyText = calcState.previousValue !== null
+                ? `${formatCalcNumber(String(calcState.previousValue))} ${opSymbol(nextOp)}`
+                : '';
+            updateCalcDisplay();
+        }
+
+        function calcEquals() {
+            if (calcState.quickDiscountActive && calcState.quickDiscountBase !== null) {
+                calcState.quickDiscountActive = false;
+                calcState.quickDiscountBase = null;
+                calcState.quickDiscountInput = '';
+                updateCalcDisplay();
+                return;
+            }
+            if (calcState.operator === null || calcState.previousValue === null || calcState.currentValue === 'Hata') return;
+            const inputValue = parseFloat(calcState.currentValue);
+            calcState.historyText = `${formatCalcNumber(String(calcState.previousValue))} ${opSymbol(calcState.operator)} ${formatCalcNumber(String(inputValue))} =`;
+            calcState.currentValue = computeBinary(calcState.previousValue, inputValue, calcState.operator);
+            calcState.previousValue = null;
+            calcState.operator = null;
+            calcState.pendingPercentBase = null;
+            calcState.pendingPercentOperator = null;
+            calcState.waitingForNewValue = true;
+            updateCalcDisplay();
+        }
+
+        function sendCalcResultToList() {
+            const val = parseFloat(calcState.currentValue);
+            if (isNaN(val) || val <= 0 || calcState.currentValue === 'Hata') {
+                showToast('Aktarılacak geçerli bir tutar yok.', 'error');
+                return;
+            }
+            const rounded = Math.round(val * 100) / 100;
+            addProductItem(`Hesap #${products.length + 1}`, rounded);
+        }
+
+        function setupKeyboardSupport() {
+            document.addEventListener('keydown', (e) => {
+                if (currentMode !== 'calculator') return;
+                if (e.key >= '0' && e.key <= '9') calcDigit(e.key);
+                else if (e.key === ',' || e.key === '.') calcDecimal();
+                else if (e.key === '+' || e.key === '-' || e.key === '*' || e.key === '/') calcOperator(e.key);
+                else if (e.key === '%') calcPercent();
+                else if (e.key === 'Enter' || e.key === '=') { e.preventDefault(); calcEquals(); }
+                else if (e.key === 'Backspace') calcBackspace();
+                else if (e.key === 'Escape') calcClear();
+            });
+        }
+    </script>
+</body>
+</html>
