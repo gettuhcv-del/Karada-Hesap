@@ -318,17 +318,21 @@
             </div>
 
             <!-- Ürün Ekleme Formu -->
-            <form id="add-product-form" onsubmit="handleAddProduct(event)" class="bg-[#0f1c36] rounded-2xl p-3.5 shadow-lg shadow-black/20 border border-slate-800">
+            <form id="add-product-form" onsubmit="handleAddProduct(event)" class="bg-[#0f1c36] rounded-2xl p-3.5 shadow-lg shadow-black/20 border border-slate-800 relative">
                 <div class="grid grid-cols-12 gap-2">
-                    <div class="col-span-5">
-                        <label for="product-name" class="block text-[11px] font-semibold text-slate-400 mb-1">Ürün Adı</label>
+                    <div class="col-span-5 relative">
+                        <label for="product-name" class="block text-[11px] font-semibold text-slate-400 mb-1">Ürün Adı / Ara</label>
                         <input 
                             type="text" 
                             id="product-name" 
-                            placeholder="Örn: Koltuk" 
+                            placeholder="Örn: Roma" 
+                            oninput="handleCatalogSearch(this.value)"
+                            onfocus="handleCatalogSearch(this.value)"
                             autocomplete="off"
                             class="w-full h-11 px-3 rounded-xl bg-[#080f1e] border border-slate-700/90 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-sky-500 transition"
                         >
+                        <!-- Katalog Arama Önerileri -->
+                        <div id="catalog-suggestions" class="hidden absolute left-0 right-0 top-full mt-1.5 z-40 min-w-[260px] bg-[#0f1c36] border border-slate-700 rounded-xl shadow-2xl overflow-hidden divide-y divide-slate-800/80 max-h-64 overflow-y-auto"></div>
                     </div>
 
                     <div class="col-span-4">
@@ -569,11 +573,29 @@
         const BASE_12_MONTH_RATE = 21;
         const STORAGE_KEY = 'fiyat_taksit_oransal_v2';
 
+        // Hazır Ürün Kataloğu (Firma, Fiyat, Taksitli Fiyat ve Teknik Özellikler)
+        const PRODUCT_CATALOG = [
+            {
+                id: 'morello-roma-koltuk',
+                brand: 'Morello',
+                name: 'Roma Koltuk Takımı',
+                cashPrice: 113600,
+                installment12Price: 137000,
+                specs: {
+                    width: '230 cm',
+                    depth: '95 cm',
+                    foam: '32 DNS sünger yoğunluğu'
+                }
+            }
+        ];
+
         let selectedMonths = 12;
         let currentMode = 'list';
         let products = [];
         let clearConfirmTimeout = null;
         let isConfirmingClear = false;
+        let expandedSpecId = null;
+        let selectedCatalogItem = null;
 
         let calcState = {
             currentValue: '0',
@@ -808,16 +830,107 @@
             }
 
             const name = nameEl.value.trim() || `Ürün ${products.length + 1}`;
-            addProductItem(name, price);
+            const catalogMeta = selectedCatalogItem && selectedCatalogItem.name.toLowerCase() === name.toLowerCase()
+                ? {
+                    brand: selectedCatalogItem.brand,
+                    installment12Price: selectedCatalogItem.installment12Price,
+                    specs: selectedCatalogItem.specs
+                }
+                : null;
+
+            addProductItem(name, price, catalogMeta);
             nameEl.value = '';
             priceEl.value = '';
+            selectedCatalogItem = null;
+            hideCatalogSuggestions();
         }
 
-        function addProductItem(name, cashPrice) {
+        function handleCatalogSearch(query) {
+            const box = document.getElementById('catalog-suggestions');
+            if (!box) return;
+            const q = (query || '').trim().toLocaleLowerCase('tr-TR');
+
+            if (!q) {
+                box.classList.add('hidden');
+                box.innerHTML = '';
+                return;
+            }
+
+            const matches = PRODUCT_CATALOG.filter(item =>
+                item.name.toLocaleLowerCase('tr-TR').includes(q) ||
+                item.brand.toLocaleLowerCase('tr-TR').includes(q)
+            );
+
+            if (matches.length === 0) {
+                box.classList.add('hidden');
+                box.innerHTML = '';
+                return;
+            }
+
+            box.innerHTML = matches.map(item => `
+                <button
+                    type="button"
+                    onclick="selectCatalogProduct('${item.id}')"
+                    class="w-full text-left px-3 py-2.5 hover:bg-[#13203b] transition flex flex-col gap-0.5 cursor-pointer"
+                >
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-xs font-bold text-white truncate">${escapeHtml(item.name)}</span>
+                        <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-indigo-500/20 text-indigo-300 shrink-0">${escapeHtml(item.brand)}</span>
+                    </div>
+                    <div class="flex items-center gap-2 text-[11px] font-mono tabular-nums">
+                        <span class="text-slate-400">${formatTRY(item.cashPrice)}</span>
+                        <span class="text-slate-600">→</span>
+                        <span class="text-emerald-400 font-bold">${formatTRY(item.installment12Price)}</span>
+                    </div>
+                    <p class="text-[10px] text-slate-400 truncate">${escapeHtml(item.specs.width)} • ${escapeHtml(item.specs.depth)} • ${escapeHtml(item.specs.foam)}</p>
+                </button>
+            `).join('');
+            box.classList.remove('hidden');
+        }
+
+        function hideCatalogSuggestions() {
+            const box = document.getElementById('catalog-suggestions');
+            if (box) box.classList.add('hidden');
+        }
+
+        function selectCatalogProduct(catalogId) {
+            const item = PRODUCT_CATALOG.find(c => c.id === catalogId);
+            if (!item) return;
+
+            selectedCatalogItem = item;
+            addProductItem(item.name, item.cashPrice, {
+                brand: item.brand,
+                installment12Price: item.installment12Price,
+                specs: item.specs
+            });
+
+            const nameEl = document.getElementById('product-name');
+            const priceEl = document.getElementById('product-price');
+            if (nameEl) nameEl.value = '';
+            if (priceEl) priceEl.value = '';
+            hideCatalogSuggestions();
+        }
+
+        function toggleProductSpec(id) {
+            expandedSpecId = expandedSpecId === id ? null : id;
+            renderList();
+        }
+
+        document.addEventListener('click', (e) => {
+            const form = document.getElementById('add-product-form');
+            if (form && !form.contains(e.target)) {
+                hideCatalogSuggestions();
+            }
+        });
+
+        function addProductItem(name, cashPrice, meta = null) {
             products.push({
                 id: Date.now() + Math.floor(Math.random() * 1000),
                 name: name,
-                cashPrice: Math.round(cashPrice * 100) / 100
+                cashPrice: Math.round(cashPrice * 100) / 100,
+                brand: meta && meta.brand ? meta.brand : null,
+                installment12Price: meta && meta.installment12Price ? meta.installment12Price : null,
+                specs: meta && meta.specs ? meta.specs : null
             });
             saveProducts();
             renderList();
@@ -914,30 +1027,69 @@
             clearAllBtn.classList.remove('hidden');
 
             listContainer.innerHTML = products.map((item, idx) => {
-                const instPrice = item.cashPrice * multiplier;
+                const instPrice = (selectedMonths === 12 && item.installment12Price)
+                    ? item.installment12Price
+                    : item.cashPrice * multiplier;
+                const hasSpecs = Boolean(item.specs);
+                const isExpanded = expandedSpecId === item.id;
                 return `
-                    <div class="px-4 py-3 flex items-center justify-between gap-2.5 hover:bg-[#13203b]/40 transition">
-                        <div class="flex items-center gap-2.5 min-w-0 flex-1">
-                            <span class="w-6 h-6 rounded-lg bg-[#080f1e] border border-slate-700/80 text-[11px] font-bold text-slate-300 flex items-center justify-center shrink-0 tabular-nums">${idx + 1}</span>
-                            <div class="min-w-0 flex-1">
-                                <p class="text-xs sm:text-sm font-semibold text-white truncate">${escapeHtml(item.name)}</p>
-                                <div class="flex items-center gap-2.5 mt-0.5 text-[11px] font-mono tabular-nums">
-                                    <span class="text-slate-400">${formatTRY(item.cashPrice)}</span>
-                                    <span class="text-slate-600">→</span>
-                                    <span class="text-emerald-400 font-bold">${formatTRY(instPrice)}</span>
+                    <div class="px-4 py-3 hover:bg-[#13203b]/40 transition">
+                        <div class="flex items-center justify-between gap-2.5">
+                            <div class="flex items-center gap-2.5 min-w-0 flex-1">
+                                <span class="w-6 h-6 rounded-lg bg-[#080f1e] border border-slate-700/80 text-[11px] font-bold text-slate-300 flex items-center justify-center shrink-0 tabular-nums">${idx + 1}</span>
+                                <div class="min-w-0 flex-1">
+                                    <div class="flex items-center gap-1.5 min-w-0">
+                                        <p class="text-xs sm:text-sm font-semibold text-white truncate">${escapeHtml(item.name)}</p>
+                                        ${item.brand ? `<span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-indigo-500/15 text-indigo-300 border border-indigo-500/25 shrink-0">${escapeHtml(item.brand)}</span>` : ''}
+                                    </div>
+                                    <div class="flex items-center gap-2.5 mt-0.5 text-[11px] font-mono tabular-nums">
+                                        <span class="text-slate-400">${formatTRY(item.cashPrice)}</span>
+                                        <span class="text-slate-600">→</span>
+                                        <span class="text-emerald-400 font-bold">${formatTRY(instPrice)}</span>
+                                    </div>
                                 </div>
                             </div>
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                ${hasSpecs ? `
+                                    <button 
+                                        type="button" 
+                                        onclick="toggleProductSpec(${item.id})" 
+                                        aria-label="Ürün Özellikleri"
+                                        class="touch-btn w-8 h-8 rounded-lg ${isExpanded ? 'bg-sky-500/20 text-sky-300 border border-sky-500/40' : 'bg-slate-800/70 hover:bg-sky-500/20 text-sky-400'} flex items-center justify-center cursor-pointer"
+                                    >
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                            <circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>
+                                        </svg>
+                                    </button>
+                                ` : ''}
+                                <button 
+                                    type="button" 
+                                    onclick="deleteProduct(${item.id})" 
+                                    aria-label="Ürünü Sil"
+                                    class="touch-btn w-8 h-8 rounded-lg bg-slate-800/70 hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 flex items-center justify-center cursor-pointer"
+                                >
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>
+                                    </svg>
+                                </button>
+                            </div>
                         </div>
-                        <button 
-                            type="button" 
-                            onclick="deleteProduct(${item.id})" 
-                            aria-label="Ürünü Sil"
-                            class="touch-btn w-8 h-8 rounded-lg bg-slate-800/70 hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 flex items-center justify-center shrink-0 cursor-pointer"
-                        >
-                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>
-                            </svg>
-                        </button>
+                        ${hasSpecs && isExpanded ? `
+                            <div class="mt-2.5 ml-8 p-2.5 rounded-xl bg-[#080f1e] border border-slate-800 grid grid-cols-3 gap-2 fade-in">
+                                <div>
+                                    <p class="text-[9px] font-bold text-slate-400 uppercase tracking-wider">Genişlik</p>
+                                    <p class="text-xs font-bold text-white mt-0.5">${escapeHtml(item.specs.width)}</p>
+                                </div>
+                                <div>
+                                    <p class="text-[9px] font-bold text-slate-400 uppercase tracking-wider">Derinlik</p>
+                                    <p class="text-xs font-bold text-white mt-0.5">${escapeHtml(item.specs.depth)}</p>
+                                </div>
+                                <div>
+                                    <p class="text-[9px] font-bold text-slate-400 uppercase tracking-wider">Sünger</p>
+                                    <p class="text-xs font-bold text-white mt-0.5">${escapeHtml(item.specs.foam)}</p>
+                                </div>
+                            </div>
+                        ` : ''}
                     </div>
                 `;
             }).join('');
