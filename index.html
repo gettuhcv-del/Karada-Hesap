@@ -5,13 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="Taksit Hesap">
+    <meta name="apple-mobile-web-app-title" content="Karadağ Mobilya">
     <meta name="theme-color" content="#080f1e">
-    <title>Fiyat & Taksit Hesaplayıcı</title>
+    <title>Karadağ Mobilya</title>
 
-    <!-- Özel iPhone Uygulama İkonu (Çevrimdışı Data URL SVG) -->
-    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%234f46e5'/%3E%3Cstop offset='100%25' stop-color='%230284c7'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='180' height='180' rx='40' fill='%23080f1e'/%3E%3Crect x='14' y='14' width='152' height='152' rx='32' fill='url(%23g)'/%3E%3Ctext x='90' y='108' font-family='Arial,sans-serif' font-size='64' font-weight='bold' fill='white' text-anchor='middle'%3E%E2%82%BA%25%3C/text%3E%3C/svg%3E">
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%234f46e5'/%3E%3Ctext x='90' y='108' font-family='Arial,sans-serif' font-size='64' font-weight='bold' fill='white' text-anchor='middle'%3E%E2%82%BA%25%3C/text%3E%3C/svg%3E">
+    <!-- iPhone Ana Ekran Uygulama İkonu (JS ile 180x180 gerçek PNG olarak atanır) -->
+    <link id="apple-touch-icon" rel="apple-touch-icon" sizes="180x180" href="">
+    <link id="favicon" rel="icon" type="image/png" href="">
 
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -90,12 +90,7 @@
     <header class="sticky top-0 z-30 safe-header bg-[#0b1426]/95 backdrop-blur-md border-b border-slate-800/90 shadow-lg shadow-black/30">
         <div class="max-w-lg mx-auto px-4 py-2.5 flex items-center justify-between gap-3">
             <!-- Sol: Durum Özeti -->
-            <div class="flex items-center gap-2.5 min-w-0">
-                <div id="header-icon-box" class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-blue-600 text-white flex items-center justify-center shadow-md shadow-indigo-950/70 shrink-0 transition-all duration-200">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/>
-                    </svg>
-                </div>
+            <div class="flex items-center min-w-0">
                 <div class="min-w-0">
                     <div class="flex items-center gap-1.5">
                         <p id="app-title" class="text-xs font-bold text-slate-200 leading-tight truncate">Taksit & Sepet</p>
@@ -111,7 +106,7 @@
                 type="button"
                 onclick="toggleMode()"
                 aria-label="Hesap Makinesi ve Fiyat Listesi Arasında Geçiş Yap"
-                class="touch-btn shrink-0 flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-[#13203b] hover:bg-[#1a2b4d] border border-sky-500/30 text-white font-semibold text-xs sm:text-sm shadow-md cursor-pointer"
+                class="touch-btn ml-auto shrink-0 flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-[#13203b] hover:bg-[#1a2b4d] border border-sky-500/30 text-white font-semibold text-xs sm:text-sm shadow-md cursor-pointer"
             >
                 <span id="toggle-btn-icon" class="flex items-center justify-center text-sky-400">
                     <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -396,10 +391,13 @@
             window.addEventListener('online', updateOnlineStatus);
             window.addEventListener('offline', updateOnlineStatus);
 
+            // Karadağ Mobilya 180x180 gerçek PNG uygulama ikonunu oluştur
+            generateKaradagAppIcon();
+
             // Dinamik Web App Manifest ekle
             const manifest = {
-                name: 'Fiyat & Taksit Hesaplayıcı',
-                short_name: 'Taksit Hesap',
+                name: 'Karadağ Mobilya',
+                short_name: 'Karadağ',
                 start_url: '.',
                 display: 'standalone',
                 background_color: '#080f1e',
@@ -453,6 +451,43 @@
                 navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {
                     // Bazı tarayıcılar blob SW kısıtlayabilir; sessizce devam et
                 });
+            }
+        }
+
+        function generateKaradagAppIcon() {
+            try {
+                const size = 180;
+                const canvas = document.createElement('canvas');
+                canvas.width = size;
+                canvas.height = size;
+                const ctx = canvas.getContext('2d');
+
+                // Üst yarı: Koyu Kırmızı (#a61b22)
+                ctx.fillStyle = '#a61b22';
+                ctx.fillRect(0, 0, size, size / 2);
+
+                // Alt yarı: Siyah (#000000)
+                ctx.fillStyle = '#000000';
+                ctx.fillRect(0, size / 2, size, size / 2);
+
+                // Üst yazı: KARADAĞ
+                ctx.fillStyle = '#ffffff';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.font = 'bold 28px Inter, Arial, sans-serif';
+                ctx.fillText('KARADAĞ', size / 2, size * 0.34);
+
+                // Alt yazı: MOBİLYA
+                ctx.font = '500 24px Inter, Arial, sans-serif';
+                ctx.fillText('MOBİLYA', size / 2, size * 0.66);
+
+                const pngUrl = canvas.toDataURL('image/png');
+                const appleIcon = document.getElementById('apple-touch-icon');
+                const favicon = document.getElementById('favicon');
+                if (appleIcon) appleIcon.href = pngUrl;
+                if (favicon) favicon.href = pngUrl;
+            } catch (e) {
+                // Canvas desteklenmiyorsa sessizce geç
             }
         }
 
@@ -546,7 +581,6 @@
             const calcView = document.getElementById('view-calculator');
             const appTitle = document.getElementById('app-title');
             const appSubtitle = document.getElementById('app-subtitle');
-            const headerIconBox = document.getElementById('header-icon-box');
             const toggleIcon = document.getElementById('toggle-btn-icon');
             const toggleLabel = document.getElementById('toggle-btn-label');
 
@@ -557,12 +591,6 @@
 
                 appTitle.textContent = 'Hesap Makinesi';
                 appSubtitle.textContent = 'Casio % İndirim & Zam Destekli';
-                headerIconBox.className = 'w-9 h-9 rounded-xl bg-[#13203b] border border-emerald-500/30 text-emerald-400 flex items-center justify-center shadow-md shrink-0 transition-all duration-200';
-                headerIconBox.innerHTML = `
-                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                        <rect width="16" height="20" x="4" y="2" rx="2.5"/><line x1="8" x2="16" y1="6" y2="6"/><line x1="16" x2="16" y1="14" y2="18"/><path d="M16 10h.01"/><path d="M12 10h.01"/><path d="M8 10h.01"/><path d="M12 14h.01"/><path d="M8 14h.01"/><path d="M12 18h.01"/><path d="M8 18h.01"/>
-                    </svg>
-                `;
 
                 toggleIcon.className = 'flex items-center justify-center text-emerald-400';
                 toggleIcon.innerHTML = `
@@ -581,13 +609,6 @@
                 appSubtitle.textContent = selectedMonths === 1
                     ? 'Peşin Fiyat Hesabı (%0 Oran)'
                     : `${selectedMonths} Taksit (+%${formatRateTR(rate)} Oran Aktif)`;
-
-                headerIconBox.className = 'w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-blue-600 text-white flex items-center justify-center shadow-md shadow-indigo-950/70 shrink-0 transition-all duration-200';
-                headerIconBox.innerHTML = `
-                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/>
-                    </svg>
-                `;
 
                 toggleIcon.className = 'flex items-center justify-center text-sky-400';
                 toggleIcon.innerHTML = `
