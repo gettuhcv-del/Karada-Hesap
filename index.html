@@ -6,13 +6,10 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Karadağ Mobilya">
-    <meta name="theme-color" content="#080f1e">
-    <title>Karadağ Mobilya</title>
-
-    <!-- iPhone Ana Ekran Uygulama İkonu (JS ile 180x180 gerçek PNG olarak atanır) -->
-    <link id="apple-touch-icon" rel="apple-touch-icon" sizes="180x180" href="">
-    <link id="favicon" rel="icon" type="image/png" href="">
-
+    <meta name="theme-color" content="#000000">
+    <title>Fiyat & Taksit Hesaplayıcı</title>
+    <link id="apple-touch-icon" rel="apple-touch-icon" href="">
+    <link id="favicon-link" rel="icon" type="image/png" href="">
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Inter & JetBrains Mono Fontları -->
@@ -20,14 +17,13 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
     <script>
-        if (typeof tailwind !== 'undefined') {
-            tailwind.config = {
-                theme: {
-                    extend: {
-                        fontFamily: {
-                            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
-                            mono: ['JetBrains Mono', 'monospace'],
-                        }
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
                     }
                 }
             }
@@ -41,11 +37,8 @@
         html, body {
             margin: 0;
             padding: 0;
-            background-color: #080f1e;
-            color: #f1f5f9;
             min-height: 100dvh;
             overscroll-behavior-y: none;
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
         }
         .tabular-nums {
             font-variant-numeric: tabular-nums;
@@ -79,42 +72,171 @@
         .safe-bottom {
             padding-bottom: max(16px, env(safe-area-inset-bottom));
         }
+
+        /* ========================================== */
+        /* SAF SİYAH (KARANLIK) TEMA GEÇERSİZ KILMALARI */
+        /* ========================================== */
+        html.dark, html.dark body {
+            background-color: #000000 !important;
+            color: #f4f4f5 !important;
+        }
+        html.dark header {
+            background-color: rgba(0, 0, 0, 0.94) !important;
+            border-color: #27272a !important;
+        }
+        html.dark .bg-\[\#0f1c36\] {
+            background-color: #0f0f0f !important;
+            border-color: #27272a !important;
+        }
+        html.dark .bg-\[\#080f1e\],
+        html.dark .bg-\[\#080f1e\]\/90 {
+            background-color: #000000 !important;
+            border-color: #27272a !important;
+        }
+        html.dark .bg-\[\#13203b\],
+        html.dark .bg-\[\#13203b\]\/80 {
+            background-color: #18181b !important;
+            border-color: #27272a !important;
+        }
+        html.dark .hover\:bg-\[\#1a2b4d\]:hover {
+            background-color: #27272a !important;
+        }
+        html.dark .border-slate-800,
+        html.dark .border-slate-800\/90,
+        html.dark .border-slate-800\/80,
+        html.dark .border-slate-700\/90,
+        html.dark .border-slate-700\/80,
+        html.dark .border-slate-700,
+        html.dark .divide-slate-800\/80 > :not([hidden]) ~ :not([hidden]) {
+            border-color: #27272a !important;
+        }
+
+        /* ========================================== */
+        /* BEYAZ (AÇIK) TEMA GEÇERSİZ KILMALARI       */
+        /* ========================================== */
+        html:not(.dark), html:not(.dark) body {
+            background-color: #f4f4f5 !important;
+            color: #09090b !important;
+        }
+        html:not(.dark) header {
+            background-color: rgba(255, 255, 255, 0.96) !important;
+            border-color: #e4e4e7 !important;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05) !important;
+        }
+        html:not(.dark) .bg-\[\#0f1c36\] {
+            background-color: #ffffff !important;
+            border-color: #e4e4e7 !important;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06) !important;
+        }
+        html:not(.dark) .bg-\[\#080f1e\],
+        html:not(.dark) .bg-\[\#080f1e\]\/90 {
+            background-color: #f4f4f5 !important;
+            border-color: #e4e4e7 !important;
+        }
+        html:not(.dark) .bg-\[\#13203b\],
+        html:not(.dark) .bg-\[\#13203b\]\/80 {
+            background-color: #f4f4f5 !important;
+            border-color: #d4d4d8 !important;
+        }
+        html:not(.dark) .hover\:bg-\[\#1a2b4d\]:hover {
+            background-color: #e4e4e7 !important;
+        }
+        html:not(.dark) .text-white {
+            color: #09090b !important;
+        }
+        html:not(.dark) .text-slate-100,
+        html:not(.dark) .text-slate-200,
+        html:not(.dark) .text-slate-300 {
+            color: #18181b !important;
+        }
+        html:not(.dark) .text-slate-400,
+        html:not(.dark) .text-slate-500 {
+            color: #52525b !important;
+        }
+        html:not(.dark) .text-indigo-200,
+        html:not(.dark) .text-indigo-300 {
+            color: #4338ca !important;
+        }
+        html:not(.dark) .text-sky-300,
+        html:not(.dark) .text-sky-400 {
+            color: #0369a1 !important;
+        }
+        html:not(.dark) .text-emerald-300,
+        html:not(.dark) .text-emerald-400 {
+            color: #047857 !important;
+        }
+        html:not(.dark) .bg-indigo-600,
+        html:not(.dark) .bg-indigo-600:hover,
+        html:not(.dark) .bg-emerald-500,
+        html:not(.dark) .bg-rose-500 {
+            color: #ffffff !important;
+        }
+        html:not(.dark) .bg-indigo-600 span,
+        html:not(.dark) .bg-indigo-600 svg {
+            color: #ffffff !important;
+        }
+        html:not(.dark) .border-slate-800,
+        html:not(.dark) .border-slate-800\/90,
+        html:not(.dark) .border-slate-800\/80,
+        html:not(.dark) .border-slate-700\/90,
+        html:not(.dark) .border-slate-700\/80,
+        html:not(.dark) .border-slate-700,
+        html:not(.dark) .divide-slate-800\/80 > :not([hidden]) ~ :not([hidden]) {
+            border-color: #e4e4e7 !important;
+        }
     </style>
 </head>
-<body class="bg-[#080f1e] text-slate-100 flex flex-col min-h-[100dvh] selection:bg-indigo-500 selection:text-white">
+<body class="bg-black text-slate-100 flex flex-col min-h-[100dvh] selection:bg-indigo-500 selection:text-white">
 
     <!-- Bildirim (Toast) Kutusu -->
     <div id="toast-container" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 flex flex-col items-center gap-2 pointer-events-none w-max max-w-[90vw]"></div>
 
     <!-- Üst Başlık & Görünüm Değiştirme İkonu -->
-    <header class="sticky top-0 z-30 safe-header bg-[#0b1426]/95 backdrop-blur-md border-b border-slate-800/90 shadow-lg shadow-black/30">
+    <header class="sticky top-0 z-30 safe-header bg-black/95 backdrop-blur-md border-b border-slate-800/90 shadow-lg shadow-black/30">
         <div class="max-w-lg mx-auto px-4 py-2.5 flex items-center justify-between gap-3">
             <!-- Sol: Durum Özeti -->
-            <div class="flex items-center min-w-0">
+            <div class="flex items-center gap-2 min-w-0">
                 <div class="min-w-0">
-                    <div class="flex items-center gap-1.5">
+                    <div class="flex items-center gap-2">
                         <p id="app-title" class="text-xs font-bold text-slate-200 leading-tight truncate">Taksit & Sepet</p>
-                        <span id="offline-badge" class="hidden inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30 shrink-0">Çevrimdışı</span>
+                        <span id="offline-badge" class="hidden px-1.5 py-0.5 rounded text-[9px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">Çevrimdışı</span>
                     </div>
-                    <p id="app-subtitle" class="text-[11px] text-sky-400 font-medium truncate">12 Taksit (+%21,00 Oran Aktif)</p>
+                    <p id="app-subtitle" class="text-[11px] text-sky-400 font-medium truncate">12 Taksit (+%21 Oran Aktif)</p>
                 </div>
             </div>
 
-            <!-- Sağ: Tek Tıkla Geçiş İkon Butonu -->
-            <button 
-                id="mode-toggle-btn" 
-                type="button"
-                onclick="toggleMode()"
-                aria-label="Hesap Makinesi ve Fiyat Listesi Arasında Geçiş Yap"
-                class="touch-btn ml-auto shrink-0 flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-[#13203b] hover:bg-[#1a2b4d] border border-sky-500/30 text-white font-semibold text-xs sm:text-sm shadow-md cursor-pointer"
-            >
-                <span id="toggle-btn-icon" class="flex items-center justify-center text-sky-400">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <rect width="16" height="20" x="4" y="2" rx="2.5"/><line x1="8" x2="16" y1="6" y2="6"/><line x1="16" x2="16" y1="14" y2="18"/><path d="M16 10h.01"/><path d="M12 10h.01"/><path d="M8 10h.01"/><path d="M12 14h.01"/><path d="M8 14h.01"/><path d="M12 18h.01"/><path d="M8 18h.01"/>
+            <!-- Sağ: Tema Değiştirme & Tek Tıkla Geçiş Butonları -->
+            <div class="flex items-center gap-2 ml-auto shrink-0">
+                <button
+                    id="theme-toggle-btn"
+                    type="button"
+                    onclick="toggleTheme()"
+                    aria-label="Açık ve Koyu Tema Arasında Geçiş Yap"
+                    class="touch-btn w-10 h-10 rounded-xl bg-[#13203b] hover:bg-[#1a2b4d] border border-slate-700 text-amber-400 flex items-center justify-center shadow-md cursor-pointer"
+                >
+                    <svg id="theme-icon-sun" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>
                     </svg>
-                </span>
-                <span id="toggle-btn-label">Hesap Makinesi</span>
-            </button>
+                    <svg id="theme-icon-moon" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 hidden text-slate-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+                    </svg>
+                </button>
+
+                <button 
+                    id="mode-toggle-btn" 
+                    type="button"
+                    onclick="toggleMode()"
+                    aria-label="Hesap Makinesi ve Fiyat Listesi Arasında Geçiş Yap"
+                    class="touch-btn shrink-0 flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-[#13203b] hover:bg-[#1a2b4d] border border-sky-500/30 text-white font-semibold text-xs sm:text-sm shadow-md cursor-pointer"
+                >
+                    <span id="toggle-btn-icon" class="flex items-center justify-center text-sky-400">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect width="16" height="20" x="4" y="2" rx="2.5"/><line x1="8" x2="16" y1="6" y2="6"/><line x1="16" x2="16" y1="14" y2="18"/><path d="M16 10h.01"/><path d="M12 10h.01"/><path d="M8 10h.01"/><path d="M12 14h.01"/><path d="M8 14h.01"/><path d="M12 18h.01"/><path d="M8 18h.01"/>
+                        </svg>
+                    </span>
+                    <span id="toggle-btn-label">Hesap Makinesi</span>
+                </button>
+            </div>
         </div>
     </header>
 
@@ -128,7 +250,6 @@
 
             <!-- Üst Özet & Oransal Taksit Seçim Kartı -->
             <div class="bg-[#0f1c36] rounded-2xl p-4 shadow-xl shadow-black/30 border border-slate-800">
-                <!-- Üst Satır: Aktif Oran Rozeti, Ürün Sayısı ve Sağda Aylık Ödeme Bilgisi -->
                 <div class="space-y-2.5 pb-3 mb-3 border-b border-slate-800">
                     <div class="flex items-center justify-between gap-2">
                         <div class="flex items-center gap-2 min-w-0">
@@ -138,7 +259,6 @@
                             <span id="item-count-badge" class="text-xs text-slate-400 font-medium truncate">0 ürün</span>
                         </div>
 
-                        <!-- Sağ Taraf: Aylık Ödenecek Tutar Rozeti -->
                         <div id="top-monthly-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-sky-500/15 border border-sky-500/30 shrink-0">
                             <span class="text-[11px] text-sky-300 font-medium">Aylık:</span>
                             <span id="top-monthly-amount" class="font-mono text-xs font-extrabold text-white tabular-nums">0,00 ₺</span>
@@ -167,7 +287,6 @@
 
                 <!-- Toplam Peşin ve Toplam Taksitli Kutuları -->
                 <div class="grid grid-cols-2 gap-2.5">
-                    <!-- Peşin Toplam -->
                     <div class="bg-[#080f1e]/90 rounded-xl p-3 border border-slate-800/90">
                         <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">TOPLAM PEŞİN FİYAT</p>
                         <p id="total-cash" class="font-mono text-lg sm:text-xl font-extrabold text-white mt-1 tabular-nums truncate">0,00 ₺</p>
@@ -175,14 +294,13 @@
                         <button 
                             type="button" 
                             onclick="sendTotalToCalculator('cash')"
-                            class="touch-btn mt-2 w-full py-1.5 px-2 rounded-lg bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-[10px] font-bold text-sky-300 flex items-center justify-center gap-1 cursor-pointer"
+                            class="touch-btn mt-2 w-full py-1.5 px-2 rounded-lg bg-[#13203b] hover:bg-[#1a2b4d] border border-slate-700 text-[10px] font-bold text-sky-300 flex items-center justify-center gap-1 cursor-pointer"
                         >
                             <span>Hesap Mak.'e Aktar</span>
                             <span>→</span>
                         </button>
                     </div>
 
-                    <!-- Taksitli Toplam (Oransal) -->
                     <div class="bg-[#13203b] rounded-xl p-3 border border-indigo-500/35">
                         <p id="installment-card-title" class="text-[10px] font-bold text-indigo-300 uppercase tracking-wider truncate">TOPLAM TAKSİTLİ (+%21)</p>
                         <p id="total-installment" class="font-mono text-lg sm:text-xl font-extrabold text-emerald-400 mt-1 tabular-nums truncate">0,00 ₺</p>
@@ -199,10 +317,9 @@
                 </div>
             </div>
 
-            <!-- Ürün Ekleme Formu (Mobil Sayısal Klavye Destekli) -->
+            <!-- Ürün Ekleme Formu -->
             <form id="add-product-form" onsubmit="handleAddProduct(event)" class="bg-[#0f1c36] rounded-2xl p-3.5 shadow-lg shadow-black/20 border border-slate-800">
                 <div class="grid grid-cols-12 gap-2">
-                    <!-- Ürün Adı -->
                     <div class="col-span-5">
                         <label for="product-name" class="block text-[11px] font-semibold text-slate-400 mb-1">Ürün Adı</label>
                         <input 
@@ -214,7 +331,6 @@
                         >
                     </div>
 
-                    <!-- Peşin Fiyat -->
                     <div class="col-span-4">
                         <label for="product-price" class="block text-[11px] font-semibold text-slate-400 mb-1">Peşin Fiyat (₺)</label>
                         <div class="relative">
@@ -232,7 +348,6 @@
                         </div>
                     </div>
 
-                    <!-- Listeye Ekle Butonu -->
                     <div class="col-span-3 flex items-end">
                         <button 
                             type="submit" 
@@ -264,12 +379,8 @@
                     </button>
                 </div>
 
-                <!-- Liste Satırları -->
-                <div id="product-list-container" class="divide-y divide-slate-800/80">
-                    <!-- Dinamik doldurulur -->
-                </div>
+                <div id="product-list-container" class="divide-y divide-slate-800/80"></div>
 
-                <!-- Boş Liste Görünümü -->
                 <div id="empty-state" class="py-10 px-4 text-center my-auto">
                     <div class="w-11 h-11 rounded-2xl bg-[#080f1e] border border-slate-800 text-slate-400 flex items-center justify-center mx-auto mb-2.5">
                         <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
@@ -290,13 +401,9 @@
                 
                 <!-- Ekran Alanı -->
                 <div class="bg-[#080f1e] rounded-2xl p-4 mb-4 border border-slate-800/90 flex flex-col justify-between min-h-[136px] shadow-inner">
-                    <!-- İşlem Formülü / Geçmişi -->
                     <div id="calc-history" class="font-mono text-right text-sky-400 text-xs sm:text-sm font-medium min-h-[20px] truncate tabular-nums"></div>
-                    
-                    <!-- Ana Sonuç Rakamı -->
                     <div id="calc-display" class="font-mono text-right text-3xl sm:text-4xl font-bold tracking-tight text-white overflow-x-auto no-scrollbar whitespace-nowrap py-1.5 tabular-nums">0</div>
                     
-                    <!-- Canlı İndirim Önizleme Şeridi -->
                     <div id="quick-discount-bar" class="hidden mt-1 mb-2 px-3 py-2 rounded-xl bg-amber-500/15 border border-amber-500/35 flex items-center justify-between gap-2">
                         <div class="min-w-0">
                             <p class="text-[10px] font-bold text-amber-300 uppercase tracking-wider">Hızlı İndirim Modu Açık</p>
@@ -311,7 +418,6 @@
                         </button>
                     </div>
 
-                    <!-- Alt Araç Çubuğu: Hızlı İndirim + Listeye Aktar -->
                     <div class="flex items-center justify-between gap-2 pt-2 mt-1 border-t border-slate-800/80">
                         <button 
                             type="button" 
@@ -333,7 +439,6 @@
 
                 <!-- Mobil Büyük Dokunmatik Tuş Takımı (4x5 Grid) -->
                 <div class="grid grid-cols-4 gap-2.5 flex-1 min-h-[340px]">
-                    <!-- Satır 1 -->
                     <button type="button" onclick="calcClear()" class="touch-btn bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-400 font-bold rounded-2xl text-lg flex items-center justify-center cursor-pointer">AC</button>
                     <button type="button" onclick="calcBackspace()" aria-label="Geri Sil" class="touch-btn bg-[#13203b] hover:bg-[#1a2b4d] border border-slate-700/80 text-slate-200 font-semibold rounded-2xl text-lg flex items-center justify-center cursor-pointer">
                         <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -343,25 +448,21 @@
                     <button type="button" onclick="calcPercent()" class="touch-btn bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/35 text-amber-300 font-mono font-bold rounded-2xl text-xl flex items-center justify-center cursor-pointer">%</button>
                     <button type="button" onclick="calcOperator('/')" class="touch-btn bg-indigo-600 hover:bg-indigo-500 text-white font-mono font-bold rounded-2xl text-2xl shadow-md shadow-indigo-950/50 flex items-center justify-center cursor-pointer">÷</button>
 
-                    <!-- Satır 2 -->
                     <button type="button" onclick="calcDigit('7')" class="touch-btn bg-[#13203b] hover:bg-[#1a2b4d] border border-slate-800 text-white font-mono font-semibold rounded-2xl text-2xl flex items-center justify-center cursor-pointer">7</button>
                     <button type="button" onclick="calcDigit('8')" class="touch-btn bg-[#13203b] hover:bg-[#1a2b4d] border border-slate-800 text-white font-mono font-semibold rounded-2xl text-2xl flex items-center justify-center cursor-pointer">8</button>
                     <button type="button" onclick="calcDigit('9')" class="touch-btn bg-[#13203b] hover:bg-[#1a2b4d] border border-slate-800 text-white font-mono font-semibold rounded-2xl text-2xl flex items-center justify-center cursor-pointer">9</button>
                     <button type="button" onclick="calcOperator('*')" class="touch-btn bg-indigo-600 hover:bg-indigo-500 text-white font-mono font-bold rounded-2xl text-2xl shadow-md shadow-indigo-950/50 flex items-center justify-center cursor-pointer">×</button>
 
-                    <!-- Satır 3 -->
                     <button type="button" onclick="calcDigit('4')" class="touch-btn bg-[#13203b] hover:bg-[#1a2b4d] border border-slate-800 text-white font-mono font-semibold rounded-2xl text-2xl flex items-center justify-center cursor-pointer">4</button>
                     <button type="button" onclick="calcDigit('5')" class="touch-btn bg-[#13203b] hover:bg-[#1a2b4d] border border-slate-800 text-white font-mono font-semibold rounded-2xl text-2xl flex items-center justify-center cursor-pointer">5</button>
                     <button type="button" onclick="calcDigit('6')" class="touch-btn bg-[#13203b] hover:bg-[#1a2b4d] border border-slate-800 text-white font-mono font-semibold rounded-2xl text-2xl flex items-center justify-center cursor-pointer">6</button>
                     <button type="button" onclick="calcOperator('-')" class="touch-btn bg-indigo-600 hover:bg-indigo-500 text-white font-mono font-bold rounded-2xl text-2xl shadow-md shadow-indigo-950/50 flex items-center justify-center cursor-pointer">−</button>
 
-                    <!-- Satır 4 -->
                     <button type="button" onclick="calcDigit('1')" class="touch-btn bg-[#13203b] hover:bg-[#1a2b4d] border border-slate-800 text-white font-mono font-semibold rounded-2xl text-2xl flex items-center justify-center cursor-pointer">1</button>
                     <button type="button" onclick="calcDigit('2')" class="touch-btn bg-[#13203b] hover:bg-[#1a2b4d] border border-slate-800 text-white font-mono font-semibold rounded-2xl text-2xl flex items-center justify-center cursor-pointer">2</button>
                     <button type="button" onclick="calcDigit('3')" class="touch-btn bg-[#13203b] hover:bg-[#1a2b4d] border border-slate-800 text-white font-mono font-semibold rounded-2xl text-2xl flex items-center justify-center cursor-pointer">3</button>
                     <button type="button" onclick="calcOperator('+')" class="touch-btn bg-indigo-600 hover:bg-indigo-500 text-white font-mono font-bold rounded-2xl text-2xl shadow-md shadow-indigo-950/50 flex items-center justify-center cursor-pointer">+</button>
 
-                    <!-- Satır 5 -->
                     <button type="button" onclick="calcDigit('00')" class="touch-btn bg-[#13203b] hover:bg-[#1a2b4d] border border-slate-800 text-slate-300 font-mono font-semibold rounded-2xl text-xl flex items-center justify-center cursor-pointer">00</button>
                     <button type="button" onclick="calcDigit('0')" class="touch-btn bg-[#13203b] hover:bg-[#1a2b4d] border border-slate-800 text-white font-mono font-semibold rounded-2xl text-2xl flex items-center justify-center cursor-pointer">0</button>
                     <button type="button" onclick="calcDecimal()" class="touch-btn bg-[#13203b] hover:bg-[#1a2b4d] border border-slate-800 text-white font-mono font-bold rounded-2xl text-2xl flex items-center justify-center cursor-pointer">,</button>
@@ -374,7 +475,41 @@
 
     <script>
         // ==========================================
-        // 0. ÇEVRİMDIŞI (PWA) DESTEĞİ & DURUM ROZETİ
+        // 0. TEMA (SAF SİYAH / BEYAZ) YÖNETİMİ
+        // ==========================================
+        const THEME_KEY = 'karadag_theme_v1';
+
+        function applyTheme(theme) {
+            const isDark = theme !== 'light';
+            const htmlEl = document.documentElement;
+            const sunIcon = document.getElementById('theme-icon-sun');
+            const moonIcon = document.getElementById('theme-icon-moon');
+            const metaTheme = document.querySelector('meta[name="theme-color"]');
+
+            if (isDark) {
+                htmlEl.classList.add('dark');
+                if (sunIcon) sunIcon.classList.remove('hidden');
+                if (moonIcon) moonIcon.classList.add('hidden');
+                if (metaTheme) metaTheme.setAttribute('content', '#000000');
+            } else {
+                htmlEl.classList.remove('dark');
+                if (sunIcon) sunIcon.classList.add('hidden');
+                if (moonIcon) moonIcon.classList.remove('hidden');
+                if (metaTheme) metaTheme.setAttribute('content', '#ffffff');
+            }
+        }
+
+        function toggleTheme() {
+            const isCurrentlyDark = document.documentElement.classList.contains('dark');
+            const nextTheme = isCurrentlyDark ? 'light' : 'dark';
+            applyTheme(nextTheme);
+            try {
+                localStorage.setItem(THEME_KEY, nextTheme);
+            } catch (e) {}
+        }
+
+        // ==========================================
+        // 1. ÇEVRİMDIŞI (PWA) DESTEĞİ & LOGO ÜRETİCİ
         // ==========================================
         function updateOnlineStatus() {
             const badge = document.getElementById('offline-badge');
@@ -386,125 +521,60 @@
             }
         }
 
+        function generateKaradagAppleIcon() {
+            try {
+                const canvas = document.createElement('canvas');
+                canvas.width = 180;
+                canvas.height = 180;
+                const ctx = canvas.getContext('2d');
+                if (!ctx) return;
+
+                // Üst kırmızı yarı
+                ctx.fillStyle = '#a61b22';
+                ctx.fillRect(0, 0, 180, 90);
+
+                // Alt siyah yarı
+                ctx.fillStyle = '#000000';
+                ctx.fillRect(0, 90, 180, 90);
+
+                // KARADAĞ yazısı
+                ctx.fillStyle = '#ffffff';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.font = '800 30px Inter, Arial, sans-serif';
+                ctx.fillText('KARADAĞ', 90, 62);
+
+                // MOBİLYA yazısı
+                ctx.font = '500 28px Inter, Arial, sans-serif';
+                ctx.fillText('MOBİLYA', 90, 120);
+
+                const dataUrl = canvas.toDataURL('image/png');
+                const appleIcon = document.getElementById('apple-touch-icon');
+                const favicon = document.getElementById('favicon-link');
+                if (appleIcon) appleIcon.href = dataUrl;
+                if (favicon) favicon.href = dataUrl;
+            } catch (e) {}
+        }
+
         function setupOfflinePWA() {
             updateOnlineStatus();
             window.addEventListener('online', updateOnlineStatus);
             window.addEventListener('offline', updateOnlineStatus);
-
-            // Karadağ Mobilya 180x180 gerçek PNG uygulama ikonunu oluştur
-            generateKaradagAppIcon();
-
-            // Dinamik Web App Manifest ekle
-            const manifest = {
-                name: 'Karadağ Mobilya',
-                short_name: 'Karadağ',
-                start_url: '.',
-                display: 'standalone',
-                background_color: '#080f1e',
-                theme_color: '#080f1e',
-                orientation: 'portrait'
-            };
-            const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
-            const manifestLink = document.createElement('link');
-            manifestLink.rel = 'manifest';
-            manifestLink.href = URL.createObjectURL(manifestBlob);
-            document.head.appendChild(manifestLink);
-
-            // Tek dosyalık Service Worker (Önbellekten çevrimdışı açılış için)
-            if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-                const swCode = `
-                    const CACHE_NAME = 'taksit-hesap-v3';
-                    const URLS_TO_CACHE = ['./', './index.html', 'https://cdn.tailwindcss.com'];
-                    self.addEventListener('install', (e) => {
-                        e.waitUntil(
-                            caches.open(CACHE_NAME).then((cache) => {
-                                return cache.addAll(URLS_TO_CACHE).catch(() => {});
-                            })
-                        );
-                        self.skipWaiting();
-                    });
-                    self.addEventListener('activate', (e) => {
-                        e.waitUntil(
-                            caches.keys().then((keys) => Promise.all(
-                                keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))
-                            ))
-                        );
-                        self.clients.claim();
-                    });
-                    self.addEventListener('fetch', (e) => {
-                        if (e.request.method !== 'GET') return;
-                        e.respondWith(
-                            caches.match(e.request).then((cached) => {
-                                const fetched = fetch(e.request).then((resp) => {
-                                    if (resp && resp.status === 200) {
-                                        const clone = resp.clone();
-                                        caches.open(CACHE_NAME).then((c) => c.put(e.request, clone));
-                                    }
-                                    return resp;
-                                }).catch(() => cached);
-                                return cached || fetched;
-                            })
-                        );
-                    });
-                `;
-                const swBlob = new Blob([swCode], { type: 'text/javascript' });
-                navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {
-                    // Bazı tarayıcılar blob SW kısıtlayabilir; sessizce devam et
-                });
-            }
-        }
-
-        function generateKaradagAppIcon() {
-            try {
-                const size = 180;
-                const canvas = document.createElement('canvas');
-                canvas.width = size;
-                canvas.height = size;
-                const ctx = canvas.getContext('2d');
-
-                // Üst yarı: Koyu Kırmızı (#a61b22)
-                ctx.fillStyle = '#a61b22';
-                ctx.fillRect(0, 0, size, size / 2);
-
-                // Alt yarı: Siyah (#000000)
-                ctx.fillStyle = '#000000';
-                ctx.fillRect(0, size / 2, size, size / 2);
-
-                // Üst yazı: KARADAĞ
-                ctx.fillStyle = '#ffffff';
-                ctx.textAlign = 'center';
-                ctx.textBaseline = 'middle';
-                ctx.font = 'bold 28px Inter, Arial, sans-serif';
-                ctx.fillText('KARADAĞ', size / 2, size * 0.34);
-
-                // Alt yazı: MOBİLYA
-                ctx.font = '500 24px Inter, Arial, sans-serif';
-                ctx.fillText('MOBİLYA', size / 2, size * 0.66);
-
-                const pngUrl = canvas.toDataURL('image/png');
-                const appleIcon = document.getElementById('apple-touch-icon');
-                const favicon = document.getElementById('favicon');
-                if (appleIcon) appleIcon.href = pngUrl;
-                if (favicon) favicon.href = pngUrl;
-            } catch (e) {
-                // Canvas desteklenmiyorsa sessizce geç
-            }
+            generateKaradagAppleIcon();
         }
 
         // ==========================================
-        // 1. SABİTLER VE DURUM DEĞİŞKENLERİ
+        // 2. SABİTLER VE DURUM DEĞİŞKENLERİ
         // ==========================================
-        const BASE_12_MONTH_RATE = 21; // 12 ay için baz %21 vade farkı
-        const INSTALLMENT_OPTIONS = [12, 10, 9, 8, 6, 4, 3, 2, 1];
+        const BASE_12_MONTH_RATE = 21;
         const STORAGE_KEY = 'fiyat_taksit_oransal_v2';
 
         let selectedMonths = 12;
-        let currentMode = 'list'; // 'list' veya 'calculator'
+        let currentMode = 'list';
         let products = [];
         let clearConfirmTimeout = null;
         let isConfirmingClear = false;
 
-        // Klasik Casio Tipi Hesap Makinesi Durumu
         let calcState = {
             currentValue: '0',
             previousValue: null,
@@ -519,6 +589,12 @@
         };
 
         document.addEventListener('DOMContentLoaded', () => {
+            try {
+                const savedTheme = localStorage.getItem(THEME_KEY) || 'dark';
+                applyTheme(savedTheme);
+            } catch (e) {
+                applyTheme('dark');
+            }
             setupOfflinePWA();
             loadProducts();
             renderList();
@@ -527,7 +603,7 @@
         });
 
         // ==========================================
-        // 2. ORANSAL TAKSİT & FORMAT YARDIMCILARI
+        // 3. ORANSAL TAKSİT & FORMAT YARDIMCILARI
         // ==========================================
         function getRateForMonths(months) {
             if (months <= 1) return 0;
@@ -574,7 +650,7 @@
         }
 
         // ==========================================
-        // 3. GÖRÜNÜM GEÇİŞİ (LİSTE <-> HESAP MAKİNESİ)
+        // 4. GÖRÜNÜM GEÇİŞİ (LİSTE <-> HESAP MAKİNESİ)
         // ==========================================
         function toggleMode() {
             const listView = document.getElementById('view-price-list');
@@ -655,7 +731,7 @@
         }
 
         // ==========================================
-        // 4. ÜRÜN LİSTESİ, KAYIT VE BİLDİRİM FONKSİYONLARI
+        // 5. ÜRÜN LİSTESİ, KAYIT VE BİLDİRİM
         // ==========================================
         function loadProducts() {
             try {
@@ -674,9 +750,7 @@
         function saveProducts() {
             try {
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(products));
-            } catch (e) {
-                // localStorage kısıtlıysa sessizce geç
-            }
+            } catch (e) {}
         }
 
         function showToast(message, type = 'success') {
@@ -869,6 +943,9 @@
             }).join('');
         }
 
+        // ==========================================
+        // 6. HESAP MAKİNESİ MANTIĞI
+        // ==========================================
         function formatCalcNumber(numStr) {
             if (numStr === 'Hata') return 'Hata';
             const str = String(numStr);
