@@ -5,8 +5,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Taksit Hesap">
     <meta name="theme-color" content="#080f1e">
     <title>Fiyat & Taksit Hesaplayıcı</title>
+
+    <!-- Özel iPhone Uygulama İkonu (Çevrimdışı Data URL SVG) -->
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%234f46e5'/%3E%3Cstop offset='100%25' stop-color='%230284c7'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='180' height='180' rx='40' fill='%23080f1e'/%3E%3Crect x='14' y='14' width='152' height='152' rx='32' fill='url(%23g)'/%3E%3Ctext x='90' y='108' font-family='Arial,sans-serif' font-size='64' font-weight='bold' fill='white' text-anchor='middle'%3E%E2%82%BA%25%3C/text%3E%3C/svg%3E">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%234f46e5'/%3E%3Ctext x='90' y='108' font-family='Arial,sans-serif' font-size='64' font-weight='bold' fill='white' text-anchor='middle'%3E%E2%82%BA%25%3C/text%3E%3C/svg%3E">
+
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Inter & JetBrains Mono Fontları -->
@@ -14,12 +20,14 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
     <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
-                        mono: ['JetBrains Mono', 'monospace'],
+        if (typeof tailwind !== 'undefined') {
+            tailwind.config = {
+                theme: {
+                    extend: {
+                        fontFamily: {
+                            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+                            mono: ['JetBrains Mono', 'monospace'],
+                        }
                     }
                 }
             }
@@ -37,6 +45,7 @@
             color: #f1f5f9;
             min-height: 100dvh;
             overscroll-behavior-y: none;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
         }
         .tabular-nums {
             font-variant-numeric: tabular-nums;
@@ -88,7 +97,10 @@
                     </svg>
                 </div>
                 <div class="min-w-0">
-                    <p id="app-title" class="text-xs font-bold text-slate-200 leading-tight truncate">Taksit & Sepet</p>
+                    <div class="flex items-center gap-1.5">
+                        <p id="app-title" class="text-xs font-bold text-slate-200 leading-tight truncate">Taksit & Sepet</p>
+                        <span id="offline-badge" class="hidden inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30 shrink-0">Çevrimdışı</span>
+                    </div>
                     <p id="app-subtitle" class="text-[11px] text-sky-400 font-medium truncate">12 Taksit (+%21,00 Oran Aktif)</p>
                 </div>
             </div>
@@ -367,6 +379,84 @@
 
     <script>
         // ==========================================
+        // 0. ÇEVRİMDIŞI (PWA) DESTEĞİ & DURUM ROZETİ
+        // ==========================================
+        function updateOnlineStatus() {
+            const badge = document.getElementById('offline-badge');
+            if (!badge) return;
+            if (navigator.onLine) {
+                badge.classList.add('hidden');
+            } else {
+                badge.classList.remove('hidden');
+            }
+        }
+
+        function setupOfflinePWA() {
+            updateOnlineStatus();
+            window.addEventListener('online', updateOnlineStatus);
+            window.addEventListener('offline', updateOnlineStatus);
+
+            // Dinamik Web App Manifest ekle
+            const manifest = {
+                name: 'Fiyat & Taksit Hesaplayıcı',
+                short_name: 'Taksit Hesap',
+                start_url: '.',
+                display: 'standalone',
+                background_color: '#080f1e',
+                theme_color: '#080f1e',
+                orientation: 'portrait'
+            };
+            const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+            const manifestLink = document.createElement('link');
+            manifestLink.rel = 'manifest';
+            manifestLink.href = URL.createObjectURL(manifestBlob);
+            document.head.appendChild(manifestLink);
+
+            // Tek dosyalık Service Worker (Önbellekten çevrimdışı açılış için)
+            if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+                const swCode = `
+                    const CACHE_NAME = 'taksit-hesap-v3';
+                    const URLS_TO_CACHE = ['./', './index.html', 'https://cdn.tailwindcss.com'];
+                    self.addEventListener('install', (e) => {
+                        e.waitUntil(
+                            caches.open(CACHE_NAME).then((cache) => {
+                                return cache.addAll(URLS_TO_CACHE).catch(() => {});
+                            })
+                        );
+                        self.skipWaiting();
+                    });
+                    self.addEventListener('activate', (e) => {
+                        e.waitUntil(
+                            caches.keys().then((keys) => Promise.all(
+                                keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))
+                            ))
+                        );
+                        self.clients.claim();
+                    });
+                    self.addEventListener('fetch', (e) => {
+                        if (e.request.method !== 'GET') return;
+                        e.respondWith(
+                            caches.match(e.request).then((cached) => {
+                                const fetched = fetch(e.request).then((resp) => {
+                                    if (resp && resp.status === 200) {
+                                        const clone = resp.clone();
+                                        caches.open(CACHE_NAME).then((c) => c.put(e.request, clone));
+                                    }
+                                    return resp;
+                                }).catch(() => cached);
+                                return cached || fetched;
+                            })
+                        );
+                    });
+                `;
+                const swBlob = new Blob([swCode], { type: 'text/javascript' });
+                navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {
+                    // Bazı tarayıcılar blob SW kısıtlayabilir; sessizce devam et
+                });
+            }
+        }
+
+        // ==========================================
         // 1. SABİTLER VE DURUM DEĞİŞKENLERİ
         // ==========================================
         const BASE_12_MONTH_RATE = 21; // 12 ay için baz %21 vade farkı
@@ -394,6 +484,7 @@
         };
 
         document.addEventListener('DOMContentLoaded', () => {
+            setupOfflinePWA();
             loadProducts();
             renderList();
             updateCalcDisplay();
