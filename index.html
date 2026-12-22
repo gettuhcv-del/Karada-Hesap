@@ -335,9 +335,17 @@
                 <div class="space-y-2.5 pb-3 mb-3 border-b border-slate-800">
                     <div class="flex items-center justify-between gap-2">
                         <div class="flex items-center gap-2 min-w-0">
-                            <span id="active-rate-badge" class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 tabular-nums shrink-0">
-                                +%21 Taksit Oranı Aktif
-                            </span>
+                            <button
+                                id="manufacturers-btn"
+                                type="button"
+                                onclick="openManufacturersModal()"
+                                class="touch-btn inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white shadow-sm shrink-0 cursor-pointer"
+                            >
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+                                </svg>
+                                <span>Üreticiler</span>
+                            </button>
                             <span id="item-count-badge" class="text-xs text-slate-400 font-medium truncate">0 ürün</span>
                         </div>
 
@@ -559,6 +567,33 @@
 
     </main>
 
+    <!-- Üreticiler & Telefon Numaraları Penceresi (Modal) -->
+    <div id="manufacturers-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm" onclick="if (event.target === this) closeManufacturersModal()">
+        <div class="w-full max-w-sm bg-[#0f1c36] border border-slate-700 rounded-2xl shadow-2xl overflow-hidden fade-in">
+            <div class="px-4 py-3 bg-[#13203b] border-b border-slate-800 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white flex items-center justify-center">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+                        </svg>
+                    </span>
+                    <h3 class="text-sm font-bold text-white">Üretici İletişim Rehberi</h3>
+                </div>
+                <button
+                    type="button"
+                    onclick="closeManufacturersModal()"
+                    aria-label="Kapat"
+                    class="touch-btn w-8 h-8 rounded-lg bg-slate-800/70 hover:bg-rose-500/20 text-slate-300 hover:text-rose-400 flex items-center justify-center cursor-pointer"
+                >
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+                    </svg>
+                </button>
+            </div>
+            <div id="manufacturers-list" class="p-3 space-y-2 max-h-[60vh] overflow-y-auto"></div>
+        </div>
+    </div>
+
     <script>
         // ==========================================
         // 0. TEMA (SAF SİYAH / BEYAZ) YÖNETİMİ
@@ -655,8 +690,39 @@
         const BASE_12_MONTH_RATE = 21;
         const STORAGE_KEY = 'fiyat_taksit_oransal_v2';
 
+        // Üretici İletişim Rehberi (Örnek Telefon Numaraları)
+        const MANUFACTURERS = [
+            { name: 'Morello', phone: '0532 100 20 30' },
+            { name: 'MODAMOBELLA', phone: '0533 400 50 60' },
+            { name: 'İMAJ', phone: '0535 700 80 90' }
+        ];
+
         // Hazır Ürün Kataloğu (Firma, Fiyat, Taksitli Fiyat ve Teknik Özellikler)
         const PRODUCT_CATALOG = [
+            {
+                id: 'morello-roma-dugun-paketi',
+                isBundle: true,
+                brand: 'Morello',
+                name: 'Roma Düğün Paketi (9 Parça)',
+                cashPrice: 380000,
+                installment12Price: 459800,
+                specs: {
+                    width: 'Yemek + Yatak + Koltuk',
+                    depth: 'Tam Takım',
+                    foam: '32 DNS / MDF'
+                },
+                bundleItemIds: [
+                    'morello-roma-koltuk',
+                    'morello-roma-konsol',
+                    'morello-roma-unite',
+                    'morello-roma-yemek-masasi',
+                    'morello-roma-sandalye',
+                    'morello-roma-karyola',
+                    'morello-roma-sifonyer',
+                    'morello-roma-dolap',
+                    'morello-roma-komidin'
+                ]
+            },
             {
                 id: 'morello-roma-koltuk',
                 brand: 'Morello',
@@ -667,6 +733,102 @@
                     width: '230 cm',
                     depth: '95 cm',
                     foam: '32 DNS sünger yoğunluğu'
+                }
+            },
+            {
+                id: 'morello-roma-konsol',
+                brand: 'Morello',
+                name: 'Roma Konsol',
+                cashPrice: 38000,
+                installment12Price: 45980,
+                specs: {
+                    width: '210 cm',
+                    depth: '48 cm',
+                    foam: 'MDF / Boyalı Gövde'
+                }
+            },
+            {
+                id: 'morello-roma-unite',
+                brand: 'Morello',
+                name: 'Roma Ünite',
+                cashPrice: 24000,
+                installment12Price: 29040,
+                specs: {
+                    width: '200 cm',
+                    depth: '42 cm',
+                    foam: 'MDF / Yavaşlatıcı Ray'
+                }
+            },
+            {
+                id: 'morello-roma-yemek-masasi',
+                brand: 'Morello',
+                name: 'Roma Yemek Masası',
+                cashPrice: 36000,
+                installment12Price: 43560,
+                specs: {
+                    width: '200 cm',
+                    depth: '100 cm',
+                    foam: 'Açılabilir Tabla'
+                }
+            },
+            {
+                id: 'morello-roma-sandalye',
+                brand: 'Morello',
+                name: 'Roma Yemek Masası Sandalyeleri',
+                cashPrice: 28000,
+                installment12Price: 33880,
+                specs: {
+                    width: '6 Adet Takım',
+                    depth: 'Standart',
+                    foam: 'Silinebilir Kumaş / 32 DNS'
+                }
+            },
+            {
+                id: 'morello-roma-karyola',
+                brand: 'Morello',
+                name: 'Roma Karyola',
+                cashPrice: 42000,
+                installment12Price: 50820,
+                specs: {
+                    width: '160 cm',
+                    depth: '200 cm',
+                    foam: 'Başlıklı / Bazalı'
+                }
+            },
+            {
+                id: 'morello-roma-sifonyer',
+                brand: 'Morello',
+                name: 'Roma Şifonyer',
+                cashPrice: 18400,
+                installment12Price: 22264,
+                specs: {
+                    width: '110 cm',
+                    depth: '45 cm',
+                    foam: 'Aynalı / Çekmeceli'
+                }
+            },
+            {
+                id: 'morello-roma-dolap',
+                brand: 'Morello',
+                name: 'Roma Dolap',
+                cashPrice: 68000,
+                installment12Price: 82280,
+                specs: {
+                    width: '260 cm',
+                    depth: '62 cm',
+                    foam: '6 Kapaklı / Led Aydınlatmalı'
+                }
+            },
+            {
+                id: 'morello-roma-komidin',
+                brand: 'Morello',
+                name: 'Roma Komidin (2 Adet)',
+                cashPrice: 12000,
+                installment12Price: 14520,
+                specs: {
+                    width: '55 cm (x2)',
+                    depth: '42 cm',
+                    foam: '2 Çekmeceli'
                 }
             },
             {
@@ -1003,12 +1165,33 @@
             const item = PRODUCT_CATALOG.find(c => c.id === catalogId);
             if (!item) return;
 
-            selectedCatalogItem = item;
-            addProductItem(item.name, item.cashPrice, {
-                brand: item.brand,
-                installment12Price: item.installment12Price,
-                specs: item.specs
-            });
+            if (item.isBundle && Array.isArray(item.bundleItemIds)) {
+                let addedCount = 0;
+                item.bundleItemIds.forEach(partId => {
+                    const part = PRODUCT_CATALOG.find(p => p.id === partId);
+                    if (part) {
+                        products.push({
+                            id: Date.now() + Math.floor(Math.random() * 10000) + addedCount,
+                            name: part.name,
+                            cashPrice: Math.round(part.cashPrice * 100) / 100,
+                            brand: part.brand || null,
+                            installment12Price: part.installment12Price || null,
+                            specs: part.specs || null
+                        });
+                        addedCount++;
+                    }
+                });
+                saveProducts();
+                renderList();
+                showToast(`${item.name} — ${addedCount} ürün ayrı ayrı eklendi!`, 'success');
+            } else {
+                selectedCatalogItem = item;
+                addProductItem(item.name, item.cashPrice, {
+                    brand: item.brand,
+                    installment12Price: item.installment12Price,
+                    specs: item.specs
+                });
+            }
 
             const nameEl = document.getElementById('product-name');
             const priceEl = document.getElementById('product-price');
@@ -1020,6 +1203,40 @@
         function toggleProductSpec(id) {
             expandedSpecId = expandedSpecId === id ? null : id;
             renderList();
+        }
+
+        function openManufacturersModal() {
+            const modal = document.getElementById('manufacturers-modal');
+            const listEl = document.getElementById('manufacturers-list');
+            if (!modal || !listEl) return;
+
+            listEl.innerHTML = MANUFACTURERS.map(m => {
+                const telHref = 'tel:' + m.phone.replace(/\s+/g, '');
+                return `
+                    <div class="p-3 rounded-xl bg-[#080f1e] border border-slate-800 flex items-center justify-between gap-3">
+                        <div class="min-w-0">
+                            <p class="text-sm font-bold text-white truncate">${escapeHtml(m.name)}</p>
+                            <p class="text-xs font-mono font-semibold text-emerald-400 mt-0.5 tabular-nums">${escapeHtml(m.phone)}</p>
+                        </div>
+                        <a
+                            href="${telHref}"
+                            class="touch-btn shrink-0 inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold shadow-sm cursor-pointer"
+                        >
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+                            </svg>
+                            <span>Ara</span>
+                        </a>
+                    </div>
+                `;
+            }).join('');
+
+            modal.classList.remove('hidden');
+        }
+
+        function closeManufacturersModal() {
+            const modal = document.getElementById('manufacturers-modal');
+            if (modal) modal.classList.add('hidden');
         }
 
         document.addEventListener('click', (e) => {
