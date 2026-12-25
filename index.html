@@ -4,12 +4,15 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Karadağ Mobilya">
-    <meta name="theme-color" content="#000000">
-    <title>Fiyat & Taksit Hesaplayıcı</title>
+    <meta name="application-name" content="Karadağ Mobilya">
+    <meta name="theme-color" content="#f5efe6">
+    <title>Karadağ Mobilya — Fiyat & Taksit</title>
     <link id="apple-touch-icon" rel="apple-touch-icon" href="">
     <link id="favicon-link" rel="icon" type="image/png" href="">
+    <link id="pwa-manifest-link" rel="manifest" href="">
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Inter & JetBrains Mono Fontları -->
@@ -147,41 +150,6 @@
         html.dark .border-slate-700,
         html.dark .divide-slate-800\/80 > :not([hidden]) ~ :not([hidden]) {
             border-color: #d6c8b6 !important;
-        }
-        /* ========================================== */
-        html.dark, html.dark body {
-            background-color: #000000 !important;
-            color: #f4f4f5 !important;
-        }
-        html.dark header {
-            background-color: rgba(0, 0, 0, 0.94) !important;
-            border-color: #27272a !important;
-        }
-        html.dark .bg-\[\#0f1c36\] {
-            background-color: #0f0f0f !important;
-            border-color: #27272a !important;
-        }
-        html.dark .bg-\[\#080f1e\],
-        html.dark .bg-\[\#080f1e\]\/90 {
-            background-color: #000000 !important;
-            border-color: #27272a !important;
-        }
-        html.dark .bg-\[\#13203b\],
-        html.dark .bg-\[\#13203b\]\/80 {
-            background-color: #18181b !important;
-            border-color: #27272a !important;
-        }
-        html.dark .hover\:bg-\[\#1a2b4d\]:hover {
-            background-color: #27272a !important;
-        }
-        html.dark .border-slate-800,
-        html.dark .border-slate-800\/90,
-        html.dark .border-slate-800\/80,
-        html.dark .border-slate-700\/90,
-        html.dark .border-slate-700\/80,
-        html.dark .border-slate-700,
-        html.dark .divide-slate-800\/80 > :not([hidden]) ~ :not([hidden]) {
-            border-color: #27272a !important;
         }
 
         /* ========================================== */
@@ -596,7 +564,7 @@
 
     <script>
         // ==========================================
-        // 0. TEMA (SAF SİYAH / BEYAZ) YÖNETİMİ
+        // 0. TEMA (KREM / BEYAZ) YÖNETİMİ
         // ==========================================
         const THEME_KEY = 'karadag_theme_v1';
 
@@ -616,7 +584,7 @@
                 htmlEl.classList.remove('dark');
                 if (sunIcon) sunIcon.classList.add('hidden');
                 if (moonIcon) moonIcon.classList.remove('hidden');
-                if (metaTheme) metaTheme.setAttribute('content', '#ffffff');
+                if (metaTheme) metaTheme.setAttribute('content', '#fdfaf5');
             }
         }
 
@@ -630,7 +598,7 @@
         }
 
         // ==========================================
-        // 1. ÇEVRİMDIŞI (PWA) DESTEĞİ & LOGO ÜRETİCİ
+        // 1. iOS & ANDROID PWA (TAM EKRAN + MANIFEST + İKON)
         // ==========================================
         function updateOnlineStatus() {
             const badge = document.getElementById('offline-badge');
@@ -642,38 +610,66 @@
             }
         }
 
-        function generateKaradagAppleIcon() {
+        function createKaradagIconDataUrl(size) {
+            const canvas = document.createElement('canvas');
+            canvas.width = size;
+            canvas.height = size;
+            const ctx = canvas.getContext('2d');
+            if (!ctx) return '';
+
+            // Üst kırmızı yarı
+            ctx.fillStyle = '#a61b22';
+            ctx.fillRect(0, 0, size, size / 2);
+
+            // Alt siyah yarı
+            ctx.fillStyle = '#000000';
+            ctx.fillRect(0, size / 2, size, size / 2);
+
+            // KARADAĞ yazısı
+            ctx.fillStyle = '#ffffff';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.font = `800 ${Math.round(size * 0.167)}px Inter, Arial, sans-serif`;
+            ctx.fillText('KARADAĞ', size / 2, size * 0.344);
+
+            // MOBİLYA yazısı
+            ctx.font = `500 ${Math.round(size * 0.155)}px Inter, Arial, sans-serif`;
+            ctx.fillText('MOBİLYA', size / 2, size * 0.667);
+
+            return canvas.toDataURL('image/png');
+        }
+
+        function setupAndroidAndIosPWA() {
             try {
-                const canvas = document.createElement('canvas');
-                canvas.width = 180;
-                canvas.height = 180;
-                const ctx = canvas.getContext('2d');
-                if (!ctx) return;
+                const icon180 = createKaradagIconDataUrl(180);
+                const icon192 = createKaradagIconDataUrl(192);
+                const icon512 = createKaradagIconDataUrl(512);
 
-                // Üst kırmızı yarı
-                ctx.fillStyle = '#a61b22';
-                ctx.fillRect(0, 0, 180, 90);
-
-                // Alt siyah yarı
-                ctx.fillStyle = '#000000';
-                ctx.fillRect(0, 90, 180, 90);
-
-                // KARADAĞ yazısı
-                ctx.fillStyle = '#ffffff';
-                ctx.textAlign = 'center';
-                ctx.textBaseline = 'middle';
-                ctx.font = '800 30px Inter, Arial, sans-serif';
-                ctx.fillText('KARADAĞ', 90, 62);
-
-                // MOBİLYA yazısı
-                ctx.font = '500 28px Inter, Arial, sans-serif';
-                ctx.fillText('MOBİLYA', 90, 120);
-
-                const dataUrl = canvas.toDataURL('image/png');
                 const appleIcon = document.getElementById('apple-touch-icon');
                 const favicon = document.getElementById('favicon-link');
-                if (appleIcon) appleIcon.href = dataUrl;
-                if (favicon) favicon.href = dataUrl;
+                if (appleIcon && icon180) appleIcon.href = icon180;
+                if (favicon && icon192) favicon.href = icon192;
+
+                // Android Chrome'da tam ekran (standalone) uygulama gibi çalışması için dinamik manifest
+                const manifest = {
+                    name: 'Karadağ Mobilya',
+                    short_name: 'Karadağ',
+                    description: 'Karadağ Mobilya Fiyat, Taksit ve Hesap Makinesi',
+                    start_url: window.location.href.split('#')[0],
+                    display: 'standalone',
+                    orientation: 'portrait',
+                    background_color: '#f5efe6',
+                    theme_color: '#f5efe6',
+                    icons: [
+                        { src: icon192, sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
+                        { src: icon512, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+                    ]
+                };
+
+                const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+                const manifestUrl = URL.createObjectURL(manifestBlob);
+                const manifestLink = document.getElementById('pwa-manifest-link');
+                if (manifestLink) manifestLink.href = manifestUrl;
             } catch (e) {}
         }
 
@@ -681,7 +677,7 @@
             updateOnlineStatus();
             window.addEventListener('online', updateOnlineStatus);
             window.addEventListener('offline', updateOnlineStatus);
-            generateKaradagAppleIcon();
+            setupAndroidAndIosPWA();
         }
 
         // ==========================================
@@ -1295,13 +1291,6 @@
 
             const selectEl = document.getElementById('installment-select');
             if (selectEl) selectEl.value = String(selectedMonths);
-
-            const badgeEl = document.getElementById('active-rate-badge');
-            if (badgeEl) {
-                badgeEl.textContent = selectedMonths === 1
-                    ? 'Peşin (%0)'
-                    : `+%${rateLabel} Taksit Oranı Aktif`;
-            }
 
             const countEl = document.getElementById('item-count-badge');
             if (countEl) countEl.textContent = `${products.length} ürün`;
