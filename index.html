@@ -649,14 +649,14 @@
                 const favicon = document.getElementById('favicon-link');
                 if (appleIcon && icon180) appleIcon.href = icon180;
                 if (favicon && icon192) favicon.href = icon192;
-
-                // Android Chrome'da tam ekran (standalone) uygulama gibi çalışması için dinamik manifest
+                // Android Chrome'da tam ekran (fullscreen) uygulama gibi çalışması için dinamik manifest
                 const manifest = {
                     name: 'Karadağ Mobilya',
                     short_name: 'Karadağ',
                     description: 'Karadağ Mobilya Fiyat, Taksit ve Hesap Makinesi',
                     start_url: window.location.href.split('#')[0],
-                    display: 'standalone',
+                    display: 'fullscreen',
+                    display_override: ['fullscreen', 'standalone'],
                     orientation: 'portrait',
                     background_color: '#f5efe6',
                     theme_color: '#f5efe6',
